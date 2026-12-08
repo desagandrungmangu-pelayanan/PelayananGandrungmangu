@@ -1,0 +1,366 @@
+rules_version = '2';
+
+// ============================================================================
+// Assumed Data Model (WebGandrungmangu)
+// ============================================================================
+//
+// Roles & Access Boundaries:
+// - Admin Website (`admin_website`, `superadmin`, legacy `admin`/`admin_desa`,
+//   and bootstrap emails `desagandrungmangu@gmail.com`,
+//   `pemdesgandrungmangu@gmail.com`, `gandrungmangu.desa@mail.id`,
+//   `gandrungmangu@gmail.id`):
+//   Full control over public website collections, `systemAccounts`, `users`
+//   management, and citizen service moderation.
+// - Manajemen Desa (`manajemen`, `superadmin`, and bootstrap emails):
+//   Full control over internal village management collections (Section 3),
+//   plus shared management of `residents`, `apbdes`, `realisasiApbdes`, and
+//   `produkHukumDesa`.
+// - Absensi (`admin_absensi`, `perangkat`):
+//   Isolated to attendance & personnel collections (Section 4).
+// - Warga (`citizens`):
+//   Self-scoped profile in `citizens/{uid}` and own `letterRequests`.
+//
+// Key Security Collections:
+// - Collection: systemAccounts/{id}
+//   Fields: nama (string <= 150), email (string <= 200),
+//           role ('admin_website' | 'manajemen' | 'admin_absensi' | 'superadmin'),
+//           status ('active' | 'disabled'), jabatan? (string <= 150),
+//           authSyncStatus? ('pending' | 'synced' | 'error'),
+//           pendingPassword? (string <= 200), uid?, createdAt?, updatedAt?,
+//           authSyncedAt?, authSyncMessage?, createdBy?
+// - Collection: users/{userId}
+//   Fields: uid (string, immutable by owner), email (string, immutable by owner),
+//           role (immutable by owner), status (immutable by owner),
+//           nama? (string <= 150), jabatan? (string <= 150), updatedAt?
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================
+    // HELPER FUNCTIONS
+    // ==========================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuthenticatedNonAnonymous() {
+      return isSignedIn() &&
+        'firebase' in request.auth.token &&
+        'sign_in_provider' in request.auth.token.firebase &&
+        request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn() &&
+        'email' in request.auth.token &&
+        request.auth.token.email != null &&
+        request.auth.token.email in [
+          'desagandrungmangu@gmail.com',
+          'pemdesgandrungmangu@gmail.com',
+          'gandrungmangu.desa@mail.id',
+          'gandrungmangu@gmail.id'
+        ];
+    }
+
+    function isUserDocActiveWithRole(userData, roles) {
+      return (!('status' in userData) || userData.status != 'disabled') &&
+        ('role' in userData && userData.role in roles);
+    }
+
+    function hasActiveUserRole(roles) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isUserDocActiveWithRole(
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data,
+          roles
+        );
+    }
+
+    function isAdminWebsite() {
+      return isSignedIn() && (
+        isBootstrapAdmin() ||
+        ('role' in request.auth.token &&
+         request.auth.token.role in ['admin', 'superadmin', 'admin_website']) ||
+        hasActiveUserRole(['admin_website', 'superadmin', 'admin', 'admin_desa'])
+      );
+    }
+
+    // Alias untuk kompatibilitas aturan Admin Website
+    function isAdmin() {
+      return isAdminWebsite();
+    }
+
+    function isManajemen() {
+      return isSignedIn() && (
+        isBootstrapAdmin() ||
+        ('role' in request.auth.token &&
+         request.auth.token.role in ['manajemen', 'superadmin']) ||
+        hasActiveUserRole(['manajemen', 'superadmin'])
+      );
+    }
+
+    function isAbsensiAdmin() {
+      return isSignedIn() && (
+        isBootstrapAdmin() ||
+        ('role' in request.auth.token &&
+         request.auth.token.role in ['admin_absensi', 'superadmin']) ||
+        hasActiveUserRole(['admin_absensi', 'superadmin']) ||
+        ('email' in request.auth.token &&
+         request.auth.token.email != null &&
+         request.auth.token.email in [
+           'admin@gandrungmangu.id',
+           'admingandrungmangu@gandrungmangu.id'
+         ]) ||
+        (exists(/databases/$(database)/documents/personel/$(request.auth.uid)) &&
+         'role' in get(/databases/$(database)/documents/personel/$(request.auth.uid)).data &&
+         get(/databases/$(database)/documents/personel/$(request.auth.uid)).data.role in ['admin', 'admin_absensi'])
+      );
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isResourceOwner(fieldName) {
+      return isSignedIn() &&
+        fieldName in resource.data &&
+        resource.data[fieldName] == request.auth.uid;
+    }
+
+    function isRequestOwner(fieldName) {
+      return isSignedIn() &&
+        fieldName in request.resource.data &&
+        request.resource.data[fieldName] == request.auth.uid;
+    }
+
+    // ==========================================
+    // DOMAIN VALIDATORS
+    // ==========================================
+    function isValidSystemAccount(data) {
+      return 'nama' in data && data.nama is string && data.nama.size() > 0 && data.nama.size() <= 150 &&
+        'email' in data && data.email is string && data.email.size() > 3 && data.email.size() <= 200 &&
+        'role' in data && data.role in ['admin_website', 'manajemen', 'admin_absensi', 'superadmin'] &&
+        'status' in data && data.status in ['active', 'disabled'] &&
+        (!('jabatan' in data) || data.jabatan == null || (data.jabatan is string && data.jabatan.size() <= 150)) &&
+        (!('authSyncStatus' in data) || data.authSyncStatus in ['pending', 'synced', 'error']) &&
+        (!('pendingPassword' in data) || data.pendingPassword == null || (data.pendingPassword is string && data.pendingPassword.size() <= 200));
+    }
+
+    function isValidSystemUserProfile(data) {
+      return (!('nama' in data) || data.nama == null || (data.nama is string && data.nama.size() <= 150)) &&
+        (!('jabatan' in data) || data.jabatan == null || (data.jabatan is string && data.jabatan.size() <= 150)) &&
+        (!('email' in data) || data.email == null || (data.email is string && data.email.size() <= 200)) &&
+        (!('role' in data) || data.role in ['admin_website', 'manajemen', 'admin_absensi', 'superadmin', 'admin', 'admin_desa']) &&
+        (!('status' in data) || data.status in ['active', 'disabled']);
+    }
+
+    function isValidOwnerUserProfileUpdate(data) {
+      return (!('nama' in data) || data.nama == null || (data.nama is string && data.nama.size() <= 150)) &&
+        (!('jabatan' in data) || data.jabatan == null || (data.jabatan is string && data.jabatan.size() <= 150));
+    }
+
+    // ==========================================
+    // 1. PUBLIC WEBSITE COLLECTIONS (BACA PUBLIK, TULIS ADMIN WEBSITE)
+    // ==========================================
+    match /officials/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /pelayananDocs/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /villageProfile/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || (id == 'identitas' && isManajemen()); }
+    match /news/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /announcements/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /villageLogo/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /kopSurat/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /heroImage/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /heroSlider/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /driveSettings/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /footerLogos/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /settings/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || (id in ['village', 'personnel_categories', 'sppd'] && isManajemen()); }
+    match /pbbSettings/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /desaAntiKorupsi/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /potensiDesa/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+    match /katalogProduk/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
+
+    // Transparansi, Statistik, Infrastruktur, & Produk Hukum (dikelola Admin Website & Manajemen Desa)
+    match /apbdes/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
+    match /realisasiApbdes/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
+    match /produkHukumDesa/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
+    match /statisticsSocial/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
+    match /jalanDesa/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
+    match /jalanKabupaten/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
+    match /pengaturan_permohonan_surat/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
+
+    // Keamanan Data NIK (UU PDP No. 27/2022):
+    // Boleh get per NIK untuk permohonan surat warga, DILARANG list scraping massal seluruh penduduk
+    match /residents/{nik} {
+      allow get: if true;
+      allow list: if isAdminWebsite() || isManajemen();
+      allow create, update, delete: if isAdminWebsite() || isManajemen();
+    }
+
+    // ==========================================
+    // 2. LAYANAN & PERMOHONAN WARGA (SURAT & PENGADUAN)
+    // ==========================================
+    match /complaints/{id} {
+      allow create: if true;
+      allow get, list: if true;
+      allow update, delete: if isAdminWebsite();
+    }
+
+    // Permohonan Surat: Warga hanya bisa melihat surat miliknya/via ID, scraping massal dicegah
+    match /letterRequests/{id} {
+      allow create: if true;
+      allow get: if true;
+      allow list: if isAdminWebsite();
+      allow update, delete: if isAdminWebsite() || isResourceOwner('requestorAuthUid');
+    }
+
+    match /submissions/{id} {
+      allow create: if true;
+      allow get: if true;
+      allow list: if isAdminWebsite();
+      allow update, delete: if isAdminWebsite();
+    }
+
+    match /citizens/{uid} {
+      allow get, create, update: if isOwner(uid);
+      allow list, delete: if isAdminWebsite();
+    }
+
+    // Counter penomoran hanya bisa dimodifikasi oleh sistem terautentikasi/admin
+    match /counters/{id} {
+      allow get, list: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // ==========================================
+    // 3. SISTEM MANAJEMEN DESA & AKUN SISTEM (INTERNAL PEMDES)
+    // ==========================================
+    // Manajemen Akun Sistem: Tertutup total untuk publik, warga, absensi, & manajemen-only
+    match /systemAccounts/{id} {
+      allow read, delete: if isAdminWebsite();
+      allow create, update: if isAdminWebsite() && isValidSystemAccount(request.resource.data);
+    }
+
+    // Koleksi Operasional Manajemen Desa (hanya role manajemen, superadmin, & bootstrap admin)
+    match /kegiatans/{docId} { allow read, write: if isManajemen(); }
+    match /sppds/{docId} { allow read, write: if isManajemen(); }
+    match /spjDesa/{docId} { allow read, write: if isManajemen(); }
+    match /produkHukum/{docId} { allow read, write: if isManajemen(); }
+
+    match /naskah_dinas/{docId} { allow read, write: if isManajemen(); }
+    match /buku_agenda/{docId} { allow read, write: if isManajemen() || isAdminWebsite(); }
+    match /nomor_surat/{docId} { allow read, write: if isManajemen(); }
+    match /health_records/{docId} { allow read, write: if isManajemen(); }
+    match /physical_activities/{docId} { allow read, write: if isManajemen(); }
+
+    // Pengelolaan PBB-P2 Internal
+    match /pbb_dhkp/{docId} { allow read, write: if isManajemen(); }
+    match /pbb_kolektor/{docId} { allow read, write: if isManajemen(); }
+    match /pbb_wilayah/{docId} { allow read, write: if isManajemen(); }
+    match /pbb_transaksi/{docId} { allow read, write: if isManajemen(); }
+    match /pbb_setoran/{docId} { allow read, write: if isManajemen(); }
+
+    // Pertanahan, DTSEN, Kependudukan, & Persuratan Manajemen Desa
+    match /data_persil/{docId} { allow read, write: if isManajemen() || isAdminWebsite(); }
+    match /cdesa/{docId} { allow read, write: if isManajemen() || isAdminWebsite(); }
+    match /mutasi_cdesa/{docId} { allow read, write: if isManajemen() || isAdminWebsite(); }
+    match /dtsenList/{docId} { allow read, write: if isManajemen() || isAdminWebsite(); }
+    match /families/{docId} { allow read, write: if isManajemen() || isAdminWebsite(); }
+    match /suratDesa/{docId} { allow read, write: if isManajemen() || isAdminWebsite(); }
+    match /klasifikasi_surat/{docId} { allow get, list: if isSignedIn(); allow create, update, delete: if isManajemen() || isAdminWebsite(); }
+    match /kode_dinas/{docId} { allow get, list: if isSignedIn(); allow create, update, delete: if isManajemen() || isAdminWebsite(); }
+
+    // User Profile & Subkoleksi Internal (dikunci terhadap self-escalation)
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdminWebsite();
+      allow list, delete: if isAdminWebsite();
+      allow create: if isAdminWebsite() && isValidSystemUserProfile(request.resource.data);
+      allow update: if (isAdminWebsite() && isValidSystemUserProfile(request.resource.data)) ||
+        (isOwner(userId) &&
+         !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status', 'uid', 'email']) &&
+         isValidOwnerUserProfileUpdate(request.resource.data));
+    }
+
+    match /users/{userId}/{document=**} {
+      allow read, write: if isOwner(userId) || isManajemen() || isAdminWebsite();
+    }
+
+    // ==========================================
+    // 4. SISTEM APARATUR & ABSENSI PERANGKAT DESA
+    // ==========================================
+    // Mendukung kedua penamaan koleksi (personel & personnel)
+    match /personel/{docId} {
+      allow read: if true;
+      allow create, delete: if isAbsensiAdmin() || isAdminWebsite();
+      allow update: if isAbsensiAdmin() || isAdminWebsite() || (
+        isAuthenticatedNonAnonymous() &&
+        (
+          docId == request.auth.uid ||
+          ('uid' in resource.data && resource.data.uid == request.auth.uid) ||
+          ('email' in resource.data &&
+           'email' in request.auth.token &&
+           request.auth.token.email != null &&
+           resource.data.email == request.auth.token.email)
+        ) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'aktif', 'is_admin'])
+      );
+    }
+
+    match /personnel/{docId} {
+      allow read: if true;
+      allow create, delete: if isAbsensiAdmin() || isManajemen() || isAdminWebsite();
+      allow update: if isAbsensiAdmin() || isManajemen() || isAdminWebsite() || (
+        isAuthenticatedNonAnonymous() &&
+        (
+          docId == request.auth.uid ||
+          ('uid' in resource.data && resource.data.uid == request.auth.uid) ||
+          ('email' in resource.data &&
+           'email' in request.auth.token &&
+           request.auth.token.email != null &&
+           resource.data.email == request.auth.token.email)
+        ) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'aktif', 'is_admin'])
+      );
+    }
+
+    match /absensi/{absenId} {
+      allow get: if isAbsensiAdmin() || isAdminWebsite() || (
+        isAuthenticatedNonAnonymous() &&
+        (
+          resource == null ||
+          ('personel_id' in resource.data && resource.data.personel_id == request.auth.uid)
+        )
+      );
+      allow list: if isAbsensiAdmin() || isAdminWebsite() || (
+        isAuthenticatedNonAnonymous() &&
+        'personel_id' in resource.data &&
+        resource.data.personel_id == request.auth.uid
+      );
+      allow create: if isAbsensiAdmin() || isAdminWebsite() || (
+        isAuthenticatedNonAnonymous() &&
+        'personel_id' in request.resource.data &&
+        request.resource.data.personel_id == request.auth.uid
+      );
+      allow update: if isAbsensiAdmin() || isAdminWebsite() || (
+        isAuthenticatedNonAnonymous() &&
+        'personel_id' in resource.data &&
+        resource.data.personel_id == request.auth.uid &&
+        'personel_id' in request.resource.data &&
+        request.resource.data.personel_id == request.auth.uid
+      );
+      allow delete: if isAbsensiAdmin() || isAdminWebsite();
+    }
+
+    match /absensi_settings/{settingId} {
+      allow read: if true;
+      allow write: if isAbsensiAdmin() || isAdminWebsite();
+    }
+
+    // ==========================================
+    // 5. DEFAULT CATCH-ALL
+    // ==========================================
+    match /{document=**} {
+      allow read, write: if isAdminWebsite();
+    }
+  }
+}

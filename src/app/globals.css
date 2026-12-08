@@ -1,0 +1,2100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Architectural Luxe Light (Alabaster #F2F2EE + Charcoal #141514 + Warm Sand #B09582) */
+    --background: 60 14% 94%;
+    --foreground: 120 3% 8%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 120 3% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 120 3% 8%;
+
+    --primary: 25 23% 54%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 120 3% 7%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 60 11% 86%;
+    --muted-foreground: 72 3% 35%;
+
+    --accent: 60 11% 88%;
+    --accent-foreground: 120 3% 8%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 60 8% 83%;
+    --input: 60 8% 83%;
+    --ring: 25 23% 54%;
+
+    --radius: 1rem;
+
+    --sidebar-background: 120 3% 7%;
+    --sidebar-foreground: 60 14% 94%;
+    --sidebar-primary: 25 23% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 120 3% 13%;
+    --sidebar-accent-foreground: 60 14% 94%;
+    --sidebar-border: 120 3% 16%;
+    --sidebar-ring: 25 23% 60%;
+  }
+
+  .dark {
+    /* Architectural Luxe Dark (Obsidian #0B0C0B + Graphite #161716 + Warm Sand #B09582) */
+    --background: 120 5% 4.5%;
+    --foreground: 60 14% 94%;
+
+    --card: 120 3% 9%;
+    --card-foreground: 60 14% 94%;
+
+    --popover: 120 3% 9%;
+    --popover-foreground: 60 14% 94%;
+
+    --primary: 25 23% 60%;
+    --primary-foreground: 120 3% 7%;
+
+    --secondary: 120 3% 14%;
+    --secondary-foreground: 60 14% 94%;
+
+    --muted: 120 3% 12%;
+    --muted-foreground: 72 4% 61%;
+
+    --accent: 25 23% 60%;
+    --accent-foreground: 120 3% 7%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 120 3% 17%;
+    --input: 120 3% 17%;
+    --ring: 25 23% 60%;
+
+    --sidebar-background: 120 3% 7%;
+    --sidebar-foreground: 60 14% 94%;
+    --sidebar-primary: 25 23% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 120 3% 13%;
+    --sidebar-accent-foreground: 60 14% 94%;
+    --sidebar-border: 120 3% 16%;
+    --sidebar-ring: 25 23% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased font-sans;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply tracking-tight;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Fullpage Screen-by-Screen Transitions (Landing Page) */
+html.snap-active,
+html.snap-active body {
+  /* fluid scroll */
+  scroll-behavior: smooth;
+}
+
+@media (min-width: 1024px) {
+  .snap-section {
+    scroll-margin-top: 5rem;
+    /* fluid */
+  }
+}
+
+@media (max-width: 1023px) {
+  .snap-section {
+    scroll-margin-top: 5rem;
+    /* fluid */
+  }
+}
+
+::selection {
+  background: #B09582;
+  color: #ffffff;
+}
+
+input, textarea {
+  caret-color: #B09582;
+}
+
+.dark input, .dark textarea {
+  caret-color: #C1A693;
+}
+
+:focus-visible {
+  outline: 2px solid #B09582;
+  outline-offset: 2px;
+}
+
+.dark :focus-visible {
+  outline-color: #C1A693;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.teal-gradient {
+  background: linear-gradient(135deg, #0E7490 0%, #0284c7 100%);
+}
+
+.navy-gradient {
+  background: linear-gradient(180deg, #061E2B 0%, #082738 50%, #04151F 100%);
+}
+
+.emerald-gradient {
+  background: linear-gradient(135deg, #0E7490 0%, #08586e 100%);
+}
+
+.warm-gradient {
+  background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 100%);
+}
+
+.soft-shadow {
+  box-shadow: 0 12px 32px -4px rgba(6, 30, 43, 0.06), 0 4px 10px -2px rgba(6, 30, 43, 0.03);
+}
+
+.glass-card {
+  @apply rounded-2xl border border-slate-200/85 bg-white/95 backdrop-blur-xl shadow-sm;
+}
+
+.glass-card-dark {
+  @apply rounded-2xl border border-white/10 bg-[#111211]/90 backdrop-blur-xl text-white shadow-sm;
+}
+
+/* ========================================================
+   CORPORATE PRESENTATION DECK DESIGN SYSTEM (System-Wide)
+   Canvas base: #FFFFFF (Crisp Pure White) / #070b10 (Dark)
+   Primary Accent: #0E7490 (Ocean Teal)
+   Contrast Dark: #061E2B (Deep Marine Navy)
+   Soft Tinted Surface: #F3F7F9 & #EBF5F8 (Ice-Cyan)
+   ======================================================== */
+
+.neu-canvas {
+  background-color: #FFFFFF;
+}
+
+.neu-flat {
+  background: #F3F7F9;
+  box-shadow:
+    0 6px 20px rgba(6, 30, 43, 0.04),
+    0 1px 3px rgba(6, 30, 43, 0.02);
+  border: 1px solid rgba(203, 213, 225, 0.78);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-convex {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F3F7F9 100%);
+  box-shadow:
+    0 8px 24px rgba(6, 30, 43, 0.05),
+    0 2px 6px rgba(6, 30, 43, 0.02),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(203, 213, 225, 0.82);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-concave {
+  background: linear-gradient(180deg, #EBF5F8 0%, #F3F7F9 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(6, 30, 43, 0.04),
+    0 4px 14px rgba(6, 30, 43, 0.03);
+  border: 1px solid rgba(186, 230, 253, 0.65);
+}
+
+.neu-inset {
+  background: #DFDFD9;
+  box-shadow:
+    inset 0 2px 5px rgba(20, 21, 20, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(20, 21, 20, 0.08);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-inset-deep {
+  background: #D6D5CE;
+  box-shadow:
+    inset 0 3px 7px rgba(20, 21, 20, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(20, 21, 20, 0.1);
+}
+
+.neu-inset:focus-within {
+  background: #FFFFFF;
+  box-shadow:
+    0 0 0 3px rgba(176, 149, 130, 0.22),
+    0 4px 12px rgba(20, 21, 20, 0.05);
+  border-color: rgba(176, 149, 130, 0.6);
+}
+
+.neu-btn {
+  background: #FFFFFF;
+  box-shadow:
+    0 4px 14px rgba(20, 21, 20, 0.05),
+    0 1px 2px rgba(20, 21, 20, 0.03);
+  border: 1px solid rgba(20, 21, 20, 0.1);
+  color: #141514;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-btn:hover {
+  transform: translateY(-2px);
+  background: #F2F2EE;
+  border-color: rgba(176, 149, 130, 0.55);
+  color: #141514;
+  box-shadow:
+    0 10px 24px rgba(20, 21, 20, 0.08),
+    0 2px 6px rgba(20, 21, 20, 0.04);
+}
+
+.neu-btn:active {
+  transform: translateY(0.5px);
+  background: #DFDFD9;
+  box-shadow: inset 0 2px 4px rgba(20, 21, 20, 0.08);
+}
+
+.neu-btn-circle {
+  background: #FFFFFF;
+  box-shadow:
+    0 4px 12px rgba(20, 21, 20, 0.06),
+    0 1px 2px rgba(20, 21, 20, 0.03);
+  border: 1px solid rgba(20, 21, 20, 0.1);
+  color: #141514;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-btn-circle:hover {
+  transform: translateY(-2px) scale(1.04);
+  background: #B09582;
+  border-color: #B09582;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(176, 149, 130, 0.3);
+}
+
+.neu-btn-circle:active {
+  transform: translateY(0.5px) scale(0.96);
+}
+
+.neu-btn-primary {
+  background: linear-gradient(135deg, #B09582 0%, #987C68 100%);
+  box-shadow:
+    0 10px 24px -4px rgba(176, 149, 130, 0.38),
+    0 2px 6px rgba(20, 21, 20, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-btn-primary:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #C1A693 0%, #111211 100%);
+  box-shadow:
+    0 14px 28px -4px rgba(20, 21, 20, 0.35),
+    0 4px 10px rgba(20, 21, 20, 0.12);
+}
+
+.neu-btn-primary:active {
+  transform: translateY(0.5px);
+}
+
+.neu-btn-dark {
+  background: linear-gradient(135deg, #111211 0%, #1F211F 100%);
+  box-shadow:
+    0 10px 24px -4px rgba(17, 18, 17, 0.32),
+    0 2px 6px rgba(17, 18, 17, 0.1);
+  border: 1px solid rgba(176, 149, 130, 0.22);
+  color: #ffffff;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-btn-dark:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #B09582 0%, #111211 100%);
+  box-shadow:
+    0 14px 28px -4px rgba(176, 149, 130, 0.35),
+    0 4px 10px rgba(17, 18, 17, 0.18);
+}
+
+.neu-btn-dark:active {
+  transform: translateY(0.5px);
+}
+
+.neu-pill {
+  background: #DFDFD9;
+  color: #3F624D;
+  border: 1px solid rgba(63, 98, 77, 0.18);
+  box-shadow: 0 1px 2px rgba(20, 21, 20, 0.03);
+}
+
+.neu-pill-elevated {
+  background: #FFFFFF;
+  color: #141514;
+  box-shadow:
+    0 4px 12px rgba(20, 21, 20, 0.06),
+    0 1px 2px rgba(20, 21, 20, 0.03);
+  border: 1px solid rgba(20, 21, 20, 0.09);
+}
+
+.neu-btn-gold {
+  background: linear-gradient(135deg, #B09582 0%, #8E735E 100%);
+  box-shadow:
+    0 8px 20px rgba(176, 149, 130, 0.3),
+    0 2px 6px rgba(20, 21, 20, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-btn-gold:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #C1A693 0%, #111211 100%);
+  box-shadow:
+    0 12px 24px rgba(20, 21, 20, 0.3);
+}
+
+.neu-btn-gold:active {
+  transform: translateY(0.5px);
+}
+
+.neu-card-elevated {
+  background: #FFFFFF;
+  box-shadow:
+    0 16px 40px -12px rgba(20, 21, 20, 0.08),
+    0 4px 12px -2px rgba(20, 21, 20, 0.03);
+  border: 1px solid rgba(20, 21, 20, 0.08);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease;
+}
+
+.neu-card-elevated:hover {
+  border-color: rgba(176, 149, 130, 0.4);
+  box-shadow:
+    0 22px 48px -14px rgba(20, 21, 20, 0.13),
+    0 6px 16px -4px rgba(176, 149, 130, 0.14);
+}
+
+.neu-card-elevated-dark {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #161716 0%, #111211 58%, #0B0C0B 100%) !important;
+  box-shadow:
+    0 20px 48px -12px rgba(11, 12, 11, 0.45),
+    0 4px 14px rgba(11, 12, 11, 0.18) !important;
+  border: 1px solid rgba(176, 149, 130, 0.22) !important;
+  color: #ffffff !important;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.neu-card-elevated-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/gandrungmangu-palm-silhouette.webp');
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: auto 95%;
+  opacity: 0.14;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.neu-card-elevated-dark:hover {
+  border-color: rgba(176, 149, 130, 0.45) !important;
+}
+
+/* Guard: Prevent accidental light background when neu-card-elevated is explicitly paired with dark classes */
+.neu-card-elevated:not([class*="dark:"])[class*="bg-slate-900"],
+.neu-card-elevated:not([class*="dark:"])[class*="bg-black"] {
+  background: linear-gradient(135deg, #0E7490 0%, #084C61 52%, #061E2B 100%) !important;
+  box-shadow:
+    0 20px 48px -10px rgba(6, 30, 43, 0.32) !important;
+  border-color: rgba(103, 232, 249, 0.24) !important;
+  color: #ffffff !important;
+}
+
+/* Ensure all text inside explicitly dark cards always has high-contrast bright text */
+.neu-card-elevated-dark,
+.neu-card-elevated-dark * {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.neu-card-elevated-dark .neu-inset {
+  background: rgba(6, 30, 43, 0.55) !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+}
+.neu-card-elevated-dark .neu-pill {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #e0f2fe !important;
+}
+.neu-card-elevated-dark .text-slate-950:not([class*="bg-[#d4e157]"]):not([class*="bg-[#f4c430]"]):not([class*="bg-white"]):not([class*="bg-amber-"]):not([class*="bg-yellow-"]),
+.neu-card-elevated-dark .text-slate-900:not([class*="bg-[#d4e157]"]):not([class*="bg-[#f4c430]"]):not([class*="bg-white"]):not([class*="bg-amber-"]):not([class*="bg-yellow-"]) {
+  color: #ffffff !important;
+}
+.neu-card-elevated-dark .text-slate-800,
+.neu-card-elevated-dark .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+.neu-card-elevated-dark .text-slate-600,
+.neu-card-elevated-dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+.neu-card-elevated-dark .text-emerald-800,
+.neu-card-elevated-dark .text-emerald-900,
+.neu-card-elevated-dark .text-emerald-950 {
+  color: #6ee7b7 !important;
+}
+.neu-card-elevated-dark .text-blue-800,
+.neu-card-elevated-dark .text-blue-900,
+.neu-card-elevated-dark .text-blue-950 {
+  color: #93c5fd !important;
+}
+.neu-card-elevated-dark .text-amber-800,
+.neu-card-elevated-dark .text-amber-900,
+.neu-card-elevated-dark .text-amber-950 {
+  color: #fcd34d !important;
+}
+.neu-card-elevated-dark .neu-inset {
+  background: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Ensure dark mode neu-card-elevated text contrast */
+html.dark .neu-card-elevated,
+.dark .neu-card-elevated {
+  color: #f8fafc !important;
+}
+html.dark .neu-card-elevated .text-slate-950,
+html.dark .neu-card-elevated .text-slate-900,
+.dark .neu-card-elevated .text-slate-950,
+.dark .neu-card-elevated .text-slate-900 {
+  color: #f8fafc !important;
+}
+html.dark .neu-card-elevated .text-slate-800,
+html.dark .neu-card-elevated .text-slate-700,
+.dark .neu-card-elevated .text-slate-800,
+.dark .neu-card-elevated .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+html.dark .neu-card-elevated .text-slate-600,
+html.dark .neu-card-elevated .text-slate-500,
+.dark .neu-card-elevated .text-slate-600,
+.dark .neu-card-elevated .text-slate-500 {
+  color: #94a3b8 !important;
+}
+html.dark .neu-card-elevated .text-emerald-800,
+html.dark .neu-card-elevated .text-emerald-900,
+html.dark .neu-card-elevated .text-emerald-950,
+.dark .neu-card-elevated .text-emerald-800,
+.dark .neu-card-elevated .text-emerald-900,
+.dark .neu-card-elevated .text-emerald-950 {
+  color: #6ee7b7 !important;
+}
+html.dark .neu-card-elevated .text-blue-800,
+html.dark .neu-card-elevated .text-blue-900,
+html.dark .neu-card-elevated .text-blue-950,
+.dark .neu-card-elevated .text-blue-800,
+.dark .neu-card-elevated .text-blue-900,
+.dark .neu-card-elevated .text-blue-950 {
+  color: #93c5fd !important;
+}
+html.dark .neu-card-elevated .text-amber-800,
+html.dark .neu-card-elevated .text-amber-900,
+html.dark .neu-card-elevated .text-amber-950,
+.dark .neu-card-elevated .text-amber-800,
+.dark .neu-card-elevated .text-amber-900,
+.dark .neu-card-elevated .text-amber-950 {
+  color: #fcd34d !important;
+}
+html.dark .neu-card-elevated .text-pink-700,
+html.dark .neu-card-elevated .text-pink-800,
+.dark .neu-card-elevated .text-pink-700,
+.dark .neu-card-elevated .text-pink-800 {
+  color: #f472b6 !important;
+}
+html.dark .neu-card-elevated .neu-inset,
+.dark .neu-card-elevated .neu-inset {
+  background: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+html.dark .neu-card-elevated .neu-inset *,
+.dark .neu-card-elevated .neu-inset * {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+
+
+.neu-dashboard-card {
+  background: #FFFFFF;
+  box-shadow:
+    0 12px 34px -6px rgba(6, 30, 43, 0.06),
+    0 2px 8px rgba(6, 30, 43, 0.03);
+  border: 1px solid rgba(203, 213, 225, 0.82);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-dashboard-card-dark {
+  background: linear-gradient(135deg, #0A384D 0%, #061E2B 100%);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(103, 232, 249, 0.18);
+}
+
+.neu-nav-item-active {
+  background: linear-gradient(135deg, #0E7490 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 6px 18px rgba(14, 116, 144, 0.35) !important;
+}
+
+/* ========================================================
+   DARK / NIGHT MODE NEUMORPHIC OVERRIDES
+   ======================================================== */
+.dark .neu-canvas {
+  background-color: #070b10 !important;
+}
+
+.dark .neu-flat {
+  background: #0d141e !important;
+  box-shadow: 
+    6px 6px 16px rgba(0, 0, 0, 0.65),
+    -4px -4px 12px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-convex {
+  background: linear-gradient(145deg, #131d2a, #0b1118) !important;
+  box-shadow: 
+    8px 8px 18px rgba(0, 0, 0, 0.65),
+    -5px -5px 14px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-concave {
+  background: linear-gradient(145deg, #0b1118, #131d2a) !important;
+  box-shadow: 
+    inset 4px 4px 8px rgba(0, 0, 0, 0.7),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-inset {
+  background: #070b10 !important;
+  box-shadow: 
+    inset 4px 4px 10px rgba(0, 0, 0, 0.8),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-pill {
+  background: #0d141e !important;
+  box-shadow: 
+    inset 2px 2px 5px rgba(0, 0, 0, 0.6),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-pill-elevated {
+  background: linear-gradient(145deg, #16202c, #0d141e) !important;
+  box-shadow: 
+    4px 4px 10px rgba(0, 0, 0, 0.5),
+    -3px -3px 8px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-card-elevated {
+  background: linear-gradient(145deg, #131c27, #0a0f16) !important;
+  box-shadow: 
+    10px 10px 26px rgba(0, 0, 0, 0.7),
+    -6px -6px 18px rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-btn {
+  background: linear-gradient(145deg, #1e2633, #111722) !important;
+  box-shadow: 
+    5px 5px 12px rgba(0, 0, 0, 0.6),
+    -3px -3px 8px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-btn:hover {
+  background: linear-gradient(145deg, #273142, #161e2c) !important;
+  box-shadow: 
+    7px 7px 16px rgba(0, 0, 0, 0.7),
+    -4px -4px 10px rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+}
+
+.dark .neu-btn-circle {
+  background: linear-gradient(145deg, #1e2633, #111722) !important;
+  box-shadow: 
+    5px 5px 12px rgba(0, 0, 0, 0.6),
+    -3px -3px 8px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #cbd5e1 !important;
+}
+
+.dark .glass-card {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(13, 20, 30, 0.88) !important;
+  color: #f1f5f9 !important;
+}
+
+
+/* ========================================================
+   GLOBAL NEU-CANVAS ADAPTATION (Admin, Manajemen & Inner Pages)
+   ======================================================== */
+.neu-canvas .bg-white {
+  background-color: #FFFFFF !important;
+}
+.neu-canvas .bg-stone-50,
+.neu-canvas .bg-slate-50 {
+  background-color: #F3F7F9 !important;
+}
+.neu-canvas .border-stone-200,
+.neu-canvas .border-slate-200 {
+  border-color: rgba(203, 213, 225, 0.82) !important;
+}
+
+/* Inset inputs, textareas, selects inside neu-canvas */
+.neu-canvas input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+.neu-canvas textarea,
+.neu-canvas select {
+  background-color: #F3F7F9 !important;
+  box-shadow: inset 0 2px 4px rgba(6, 30, 43, 0.035) !important;
+  border: 1px solid rgba(203, 213, 225, 0.85) !important;
+  border-radius: 0.875rem !important;
+  color: #061E2B !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.neu-canvas input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+.neu-canvas textarea:focus,
+.neu-canvas select:focus {
+  background-color: #FFFFFF !important;
+  box-shadow:
+    0 0 0 3px rgba(14, 116, 144, 0.16),
+    0 4px 12px rgba(6, 30, 43, 0.04) !important;
+  border-color: #0E7490 !important;
+  outline: none !important;
+}
+
+/* ========================================================
+   CORPORATE PRESENTATION FORM DESIGN SYSTEM & MOBILE REFINEMENT
+   ======================================================== */
+html:not(.dark) .neu-form-container {
+  color: #061E2B;
+}
+
+/* Inset inputs, textareas, selects (Light Mode) */
+html:not(.dark) .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) .neu-form-container textarea,
+html:not(.dark) .neu-form-container select {
+  background-color: #F3F7F9 !important;
+  box-shadow: inset 0 2px 4px rgba(6, 30, 43, 0.035) !important;
+  border: 1px solid rgba(203, 213, 225, 0.88) !important;
+  color: #061E2B !important;
+  border-radius: 1rem !important;
+  padding-left: 0.875rem !important;
+  padding-right: 0.875rem !important;
+  font-size: 0.875rem !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html:not(.dark) .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+html:not(.dark) .neu-form-container textarea:focus,
+html:not(.dark) .neu-form-container select:focus {
+  background-color: #FFFFFF !important;
+  box-shadow:
+    0 0 0 3px rgba(14, 116, 144, 0.16),
+    0 4px 12px rgba(6, 30, 43, 0.04) !important;
+  border-color: #0E7490 !important;
+  outline: none !important;
+}
+
+html:not(.dark) .neu-form-container input::placeholder,
+html:not(.dark) .neu-form-container textarea::placeholder {
+  color: #94a3b8 !important;
+  font-size: 0.8125rem !important;
+}
+
+/* Labels (Light Mode) */
+html:not(.dark) .neu-form-container label {
+  color: #061E2B !important;
+  font-size: 0.725rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  margin-bottom: 0.25rem !important;
+  display: inline-block !important;
+}
+
+@media (min-width: 640px) {
+  html:not(.dark) .neu-form-container label {
+    font-size: 0.775rem !important;
+  }
+}
+
+/* Form descriptions / helper text (Light Mode) */
+html:not(.dark) .neu-form-container .text-muted-foreground,
+html:not(.dark) .neu-form-container [data-description] {
+  color: #64748b !important;
+  font-size: 0.7rem !important;
+  line-height: 1.35 !important;
+}
+
+/* Submit button in form (Light Mode) */
+html:not(.dark) .neu-form-container button[type="submit"] {
+  background: linear-gradient(135deg, #0E7490 0%, #061E2B 100%) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 12px 26px -4px rgba(14, 116, 144, 0.35),
+    0 2px 6px rgba(6, 30, 43, 0.08) !important;
+  border: 1px solid rgba(103, 232, 249, 0.25) !important;
+  border-radius: 1.15rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html:not(.dark) .neu-form-container button[type="submit"]:hover {
+  background: linear-gradient(135deg, #0284c7 0%, #061E2B 100%) !important;
+  transform: translateY(-2px) !important;
+  box-shadow:
+    0 16px 32px -4px rgba(14, 116, 144, 0.45) !important;
+}
+
+html:not(.dark) .neu-form-container button[type="submit"]:active {
+  transform: translateY(0.5px) !important;
+}
+
+/* Mobile specific refinement */
+@media (max-width: 639px) {
+  .neu-form-container form {
+    gap: 1.25rem !important;
+  }
+}
+
+/* ========================================================
+   DARK / NIGHT MODE NEUMORPHIC FORM DESIGN OVERRIDES
+   ======================================================== */
+html.dark .neu-form-container,
+.dark .neu-form-container {
+  color: #f1f5f9;
+}
+
+/* Card Section Form */
+html.dark .neu-form-container .bg-white,
+.dark .neu-form-container .bg-white,
+html.dark .neu-form-container [class*="bg-white"],
+.dark .neu-form-container [class*="bg-white"],
+html.dark .neu-form-container div[class*="rounded-"][class*="border"],
+.dark .neu-form-container div[class*="rounded-"][class*="border"] {
+  background-color: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Garis pembatas section */
+html.dark .neu-form-container .border-b,
+.dark .neu-form-container .border-b,
+html.dark .neu-form-container div[class*="border-b"],
+.dark .neu-form-container div[class*="border-b"] {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Judul Section Form */
+html.dark .neu-form-container h2,
+.dark .neu-form-container h2,
+html.dark .neu-form-container h3,
+.dark .neu-form-container h3,
+html.dark .neu-form-container h4,
+.dark .neu-form-container h4 {
+  color: #ffffff !important;
+}
+
+/* Icon dalam section */
+html.dark .neu-form-container svg.text-primary,
+.dark .neu-form-container svg.text-primary,
+html.dark .neu-form-container .text-primary svg,
+.dark .neu-form-container .text-primary svg,
+html.dark .neu-form-container [class*="text-primary"] svg,
+.dark .neu-form-container [class*="text-primary"] svg {
+  color: #38bdf8 !important;
+}
+
+/* SEMUA Label Form */
+html.dark .neu-form-container label,
+.dark .neu-form-container label,
+html.dark .neu-form-container [data-slot="label"],
+.dark .neu-form-container [data-slot="label"],
+html.dark .neu-form-container .form-label,
+.dark .neu-form-container .form-label {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+/* Label Aksen / Prioritas (misal: NIK, Keperluan) */
+html.dark .neu-form-container label[class*="text-primary"],
+.dark .neu-form-container label[class*="text-primary"],
+html.dark .neu-form-container label.text-primary,
+.dark .neu-form-container label.text-primary,
+html.dark .neu-form-container .text-primary > label,
+.dark .neu-form-container .text-primary > label {
+  color: #38bdf8 !important;
+}
+
+/* Label dengan varian teks slate/stone */
+html.dark .neu-form-container label[class*="text-slate-"],
+.dark .neu-form-container label[class*="text-slate-"],
+html.dark .neu-form-container label[class*="text-stone-"],
+.dark .neu-form-container label[class*="text-stone-"] {
+  color: #e2e8f0 !important;
+}
+
+/* Input, Textarea, dan Select */
+html.dark .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+.dark .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+html.dark .neu-form-container textarea,
+.dark .neu-form-container textarea,
+html.dark .neu-form-container select,
+.dark .neu-form-container select {
+  background-color: #080d14 !important;
+  box-shadow: 
+    inset 3px 3px 8px rgba(0, 0, 0, 0.85),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+/* Input Focus */
+html.dark .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+.dark .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+html.dark .neu-form-container textarea:focus,
+.dark .neu-form-container textarea:focus,
+html.dark .neu-form-container select:focus,
+.dark .neu-form-container select:focus {
+  box-shadow: 
+    inset 3px 3px 8px rgba(0, 0, 0, 0.85),
+    0 0 0 2px rgba(56, 189, 248, 0.4) !important;
+  border-color: #38bdf8 !important;
+  outline: none !important;
+}
+
+/* Placeholder */
+html.dark .neu-form-container input::placeholder,
+.dark .neu-form-container input::placeholder,
+html.dark .neu-form-container textarea::placeholder,
+.dark .neu-form-container textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Disabled Input */
+html.dark .neu-form-container input:disabled,
+.dark .neu-form-container input:disabled,
+html.dark .neu-form-container textarea:disabled,
+.dark .neu-form-container textarea:disabled,
+html.dark .neu-form-container select:disabled,
+.dark .neu-form-container select:disabled {
+  background-color: #05080c !important;
+  color: #94a3b8 !important;
+  opacity: 0.75 !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Helper / Description Text */
+html.dark .neu-form-container .text-muted-foreground,
+.dark .neu-form-container .text-muted-foreground,
+html.dark .neu-form-container [data-description],
+.dark .neu-form-container [data-description],
+html.dark .neu-form-container p[class*="text-muted"],
+.dark .neu-form-container p[class*="text-muted"] {
+  color: #94a3b8 !important;
+}
+
+/* Area Unggah Berkas (Uploader) */
+html.dark .neu-form-container [class*="border-dashed"],
+.dark .neu-form-container [class*="border-dashed"] {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark .neu-form-container [class*="border-dashed"]:hover,
+.dark .neu-form-container [class*="border-dashed"]:hover {
+  border-color: rgba(56, 189, 248, 0.45) !important;
+}
+
+html.dark .neu-form-container [class*="border-dashed"] .bg-white,
+.dark .neu-form-container [class*="border-dashed"] .bg-white {
+  background-color: #080d14 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .neu-form-container [class*="border-dashed"] svg,
+.dark .neu-form-container [class*="border-dashed"] svg {
+  color: #38bdf8 !important;
+}
+
+html.dark .neu-form-container [class*="border-dashed"] p,
+.dark .neu-form-container [class*="border-dashed"] p {
+  color: #cbd5e1 !important;
+}
+
+/* Tombol Submit */
+html.dark .neu-form-container button[type="submit"],
+.dark .neu-form-container button[type="submit"] {
+  background: linear-gradient(135deg, #0E7490, #061E2B) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(103, 232, 249, 0.35) !important;
+  box-shadow: 
+    0 10px 24px rgba(0, 0, 0, 0.7) !important;
+}
+
+html.dark .neu-form-container button[type="submit"]:hover,
+.dark .neu-form-container button[type="submit"]:hover {
+  background: linear-gradient(135deg, #0284c7, #0E7490) !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+  box-shadow: 
+    0 12px 28px rgba(0, 0, 0, 0.8),
+    0 0 16px rgba(56, 189, 248, 0.25) !important;
+}
+
+/* Mobile Navigation Sheet Close Button */
+[data-radix-portal] button:has(svg.lucide-x) {
+  background: #F3F7F9 !important;
+  box-shadow: 0 4px 12px rgba(6, 30, 43, 0.06) !important;
+  border: 1px solid rgba(203, 213, 225, 0.9) !important;
+  color: #061E2B !important;
+  border-radius: 9999px !important;
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  top: 1rem !important;
+  right: 1rem !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  opacity: 1 !important;
+}
+
+[data-radix-portal] button:has(svg.lucide-x):hover {
+  transform: scale(1.08) !important;
+  background: #0E7490 !important;
+  border-color: #0E7490 !important;
+  color: #ffffff !important;
+}
+
+[data-radix-portal] button:has(svg.lucide-x):active {
+  transform: scale(0.95) !important;
+}
+
+
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-slow {
+  display: flex;
+  width: max-content;
+  animation: marquee 45s linear infinite;
+}
+
+.animate-marquee-slow:hover {
+  animation-play-state: paused;
+}
+
+.marquee-gradient-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+}
+
+@supports (scrollbar-width: none) {
+  .no-scrollbar {
+    scrollbar-width: none;  /* Firefox */
+  }
+}
+
+/* Custom Thin Line Scrollbar (Ganti box scrollbar default menjadi garis tipis elegan) */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Scrollbar untuk area terang / halaman utama */
+main::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+}
+
+main::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.6);
+}
+
+/* Support Firefox / modern standard thin scrollbar */
+@supports (scrollbar-width: thin) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
+}
+
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   Hero Section â€” Premium Micro-Animations
+   Seamless 8â€“10s loop, natural motion, no layout shift
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Camera push-in: very slow 2â€“3% zoom (infinite alternate) */
+.hero-camera-push {
+  animation: heroZoomIn 10s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes heroZoomIn {
+  from { transform: scale(1); }
+  to   { transform: scale(1.03); }
+}
+
+/* Cloud drift (two speed variants) */
+.hero-cloud-drift {
+  animation: heroCloudDrift 22s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-cloud-drift-reverse {
+  animation: heroCloudDrift 30s ease-in-out infinite reverse;
+  will-change: transform;
+}
+@keyframes heroCloudDrift {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(35px); }
+}
+
+/* Floating cards â€” 3 variants with staggered timing */
+.hero-float-a {
+  animation: heroFloatA 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-float-b {
+  animation: heroFloatB 5s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-float-c {
+  animation: heroFloatC 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-float-d {
+  animation: heroFloatD 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes heroFloatA {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+@keyframes heroFloatB {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+@keyframes heroFloatC {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-13px); }
+}
+@keyframes heroFloatD {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* Button light-sweep */
+.hero-btn-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.hero-btn-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: heroSweep 8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes heroSweep {
+  0%, 70% { transform: translateX(-100%); }
+  100%    { transform: translateX(250%); }
+}
+
+/* â”€â”€ Hero Mascot Character â€” smooth natural breathing & floating animation â”€â”€ */
+.hero-mascot-anim {
+  animation: heroMascotFloat 6.5s ease-in-out infinite;
+  will-change: transform, filter;
+  transform-origin: bottom center;
+}
+
+@keyframes heroMascotFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.18));
+  }
+  35% {
+    transform: translateY(-9px) rotate(0.45deg) scale(1.008);
+    filter: drop-shadow(0 30px 48px rgba(0, 0, 0, 0.22));
+  }
+  70% {
+    transform: translateY(-4px) rotate(-0.35deg) scale(1.004);
+    filter: drop-shadow(0 24px 38px rgba(0, 0, 0, 0.19));
+  }
+}
+
+/* Tablet screen gentle glow pulse (Warm Amber) */
+.hero-tablet-shine {
+  position: absolute;
+  top: 36%;
+  left: 54%;
+  width: 130px;
+  height: 85px;
+  border-radius: 16px;
+  background: radial-gradient(circle, rgba(229, 161, 37, 0.4) 0%, rgba(194, 94, 52, 0.15) 45%, transparent 70%);
+  filter: blur(12px);
+  pointer-events: none;
+  animation: tabletScreenPulse 3.5s ease-in-out infinite;
+}
+
+@keyframes tabletScreenPulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+/* ========================================================
+   HIDE SCROLLBAR UTILITIES (Keep scrolling functional)
+   ======================================================== */
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar,
+[data-sidebar="content"]::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.no-scrollbar,
+.scrollbar-none,
+[data-sidebar="content"] {
+  -ms-overflow-style: none !important; /* IE and Edge */
+}
+
+@supports (scrollbar-width: none) {
+  .no-scrollbar,
+  .scrollbar-none,
+  [data-sidebar="content"] {
+    scrollbar-width: none !important;
+  }
+}
+
+/* ========================================================
+   GLOBAL NIGHT MODE / DARK THEME SYSTEM OVERRIDES
+   ======================================================== */
+.dark,
+.dark body {
+  background-color: #070b10 !important;
+  color: #f1f5f9 !important;
+}
+
+/* Background canvas / beige override across all sections */
+.dark section,
+.dark main,
+.dark .neu-canvas {
+  background-color: #070b10 !important;
+}
+
+/* Headings in Dark Mode */
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark h5,
+.dark h6 {
+  color: #ffffff !important;
+}
+
+/* Dark text turned crisp light in Dark Mode */
+.dark .text-slate-950,
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-stone-900,
+.dark .text-stone-800 {
+  color: #f8fafc !important;
+}
+
+.dark .text-slate-700,
+.dark .text-slate-600,
+.dark .text-stone-700,
+.dark .text-stone-600 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-slate-500,
+.dark .text-slate-400,
+.dark .text-stone-500,
+.dark .text-stone-400 {
+  color: #94a3b8 !important;
+}
+
+/* Dark emerald & green accents adapted for dark mode */
+.dark .text-emerald-950,
+.dark .text-emerald-900,
+.dark .text-emerald-800,
+.dark .text-emerald-700 {
+  color: #a7f3d0 !important;
+}
+
+/* Green olive accents turned lime neon in dark mode */
+.dark [class*="text-[#4c5b08]"],
+.dark [class*="text-[#506008]"],
+.dark [class*="text-[#384405]"] {
+  color: #d4e157 !important;
+}
+
+.dark [class*="border-[#4c5b08]"],
+.dark [class*="border-[#506008]"] {
+  border-color: #d4e157 !important;
+}
+
+/* Yellow / Amber Callouts in Dark Mode */
+.dark [class*="bg-amber-50"],
+.dark [class*="bg-yellow-50"] {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.25) !important;
+}
+
+.dark [class*="text-amber-900"],
+.dark [class*="text-amber-800"] {
+  color: #fde68a !important;
+}
+
+/* Lime Highlight Pills & Quotes in Dark Mode */
+.dark [class*="bg-[#d4e157]/15"],
+.dark [class*="bg-[#d4e157]/20"],
+.dark [class*="bg-[#d4e157]/10"] {
+  background-color: rgba(212, 225, 87, 0.12) !important;
+}
+
+/* Prose Rich Text in Dark Mode */
+.dark .prose {
+  color: #cbd5e1 !important;
+}
+.dark .prose p,
+.dark .prose li,
+.dark .prose span {
+  color: #cbd5e1 !important;
+}
+.dark .prose strong,
+.dark .prose b,
+.dark .prose h1,
+.dark .prose h2,
+.dark .prose h3,
+.dark .prose h4 {
+  color: #ffffff !important;
+}
+
+/* Borders in Dark Mode */
+.dark [class*="border-stone-300"],
+.dark [class*="border-stone-200"],
+.dark [class*="border-slate-300"],
+.dark [class*="border-slate-200"],
+.dark [class*="border-slate-100"] {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Convert solid white & light cards to sleek dark slate in Dark Mode */
+.dark .bg-white {
+  background-color: #0d141e !important;
+  background-image: none !important;
+}
+
+.dark .bg-stone-50,
+.dark .bg-slate-50 {
+  background-color: #080d14 !important;
+  background-image: none !important;
+}
+
+.dark [class*="bg-stone-50/"],
+.dark [class*="bg-slate-50/"] {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Recessed Image Wells & Backgrounds */
+.dark .bg-slate-200,
+.dark .bg-slate-100,
+.dark .bg-stone-200,
+.dark .bg-stone-100 {
+  background-color: #111827 !important;
+}
+
+/* Neumorphic Cards & Components in Dark Mode */
+.dark .neu-inset {
+  background: #05080c !important;
+  box-shadow: 
+    inset 4px 4px 10px rgba(0, 0, 0, 0.85),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.dark .neu-flat {
+  background: #0d141e !important;
+  box-shadow: 
+    6px 6px 16px rgba(0, 0, 0, 0.7),
+    -4px -4px 12px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-convex {
+  background: linear-gradient(145deg, #131d2a, #0b1118) !important;
+  box-shadow: 
+    8px 8px 18px rgba(0, 0, 0, 0.7),
+    -5px -5px 14px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-card-elevated {
+  background: linear-gradient(145deg, #131c27, #0a0f16) !important;
+  box-shadow: 
+    10px 10px 26px rgba(0, 0, 0, 0.75),
+    -6px -6px 18px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-pill {
+  background: #0d141e !important;
+  box-shadow: 
+    inset 2px 2px 5px rgba(0, 0, 0, 0.6),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #d4e157 !important;
+}
+
+.dark .neu-btn {
+  background: linear-gradient(145deg, #1e2633, #111722) !important;
+  box-shadow: 
+    5px 5px 12px rgba(0, 0, 0, 0.6),
+    -3px -3px 8px rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-btn:hover {
+  background: linear-gradient(145deg, #273142, #161e2c) !important;
+  box-shadow: 
+    7px 7px 16px rgba(0, 0, 0, 0.7),
+    -4px -4px 10px rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+}
+
+.dark .glass-card {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(13, 20, 30, 0.88) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Smooth transition when toggling */
+html,
+body,
+section {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ========================================================
+   PANEL MANAJEMEN & ADMIN DARK MODE SYSTEM OVERRIDES
+   ======================================================== */
+
+/* 1. Main Canvas & Background Kanvas Panel */
+.dark .neu-canvas,
+.dark [class*="bg-[#ECE8E1]"],
+.dark .bg-\[\#ECE8E1\] {
+  background-color: #070b10 !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 2. Kartu Dashboard Manajemen & Admin (neu-dashboard-card) */
+.dark .neu-dashboard-card,
+html.dark .neu-dashboard-card {
+  background: linear-gradient(145deg, #0e1520, #080d14) !important;
+  box-shadow: 
+    8px 8px 22px rgba(0, 0, 0, 0.75),
+    -4px -4px 14px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-dashboard-card:hover,
+html.dark .neu-dashboard-card:hover {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Bayangan Neumorphic Terang di-override ke bayangan gelap lembut */
+.dark [class*="#c8c4be"] {
+  box-shadow: 
+    5px 5px 15px rgba(0, 0, 0, 0.7),
+    -3px -3px 10px rgba(255, 255, 255, 0.02) !important;
+}
+
+/* 3. Card Elements & Headers */
+.dark [data-slot="card"],
+.dark .card,
+.dark [class*="rounded-3xl"][class*="border"],
+.dark [class*="rounded-\[2.5rem\]"][class*="border"],
+.dark [class*="rounded-\[24px\]"][class*="border"],
+.dark [class*="rounded-\[22px\]"][class*="border"] {
+  background-color: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark [data-slot="card-header"],
+.dark [data-slot="card-footer"] {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark [data-slot="card-title"] {
+  color: #ffffff !important;
+}
+
+.dark [data-slot="card-description"] {
+  color: #94a3b8 !important;
+}
+
+/* 4. Tabs Navigasi Manajemen / Admin */
+.dark [role="tablist"],
+.dark [data-slot="tabs-list"],
+.dark .tabs-list {
+  background-color: #0b1118 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.8) !important;
+}
+
+.dark [role="tab"],
+.dark [data-slot="tabs-trigger"],
+.dark .tabs-trigger {
+  color: #94a3b8 !important;
+}
+
+.dark [role="tab"]:hover,
+.dark [data-slot="tabs-trigger"]:hover {
+  color: #ffffff !important;
+}
+
+.dark [role="tab"][data-state="active"],
+.dark [data-slot="tabs-trigger"][data-state="active"],
+.dark [data-state="active"][class*="data-[state=active]:bg-[#ECE8E1]"] {
+  background-color: #121c28 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 
+    4px 4px 12px rgba(0, 0, 0, 0.65),
+    -2px -2px 8px rgba(255, 255, 255, 0.04) !important;
+}
+
+/* 5. Tabel Data Manajemen & Admin */
+.dark table {
+  color: #cbd5e1 !important;
+}
+
+.dark thead,
+.dark thead tr,
+.dark th,
+.dark [data-slot="table-head"] {
+  background-color: #0b1118 !important;
+  color: #94a3b8 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark tbody tr,
+.dark [data-slot="table-row"] {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.dark tbody tr:hover,
+.dark [data-slot="table-row"]:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+.dark td,
+.dark [data-slot="table-cell"] {
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.dark td .text-slate-900,
+.dark td .text-slate-800,
+.dark td .text-slate-700 {
+  color: #ffffff !important;
+}
+
+.dark td .text-slate-600,
+.dark td .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+/* 6. Form Inputs & Selects di Seluruh Panel */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dark textarea,
+.dark select,
+.dark [data-slot="input"],
+.dark [data-slot="textarea"],
+.dark [data-slot="select-trigger"] {
+  background-color: #080d14 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.8) !important;
+}
+
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus,
+.dark [data-slot="input"]:focus,
+.dark [data-slot="select-trigger"]:focus {
+  border-color: #d4e157 !important;
+  box-shadow: 
+    inset 2px 2px 6px rgba(0, 0, 0, 0.8),
+    0 0 0 2px rgba(212, 225, 87, 0.35) !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+.dark label,
+.dark [data-slot="label"] {
+  color: #f1f5f9 !important;
+}
+
+/* 7. Dialog, Modal, & Alert Dialog */
+.dark [role="dialog"],
+.dark [data-slot="dialog-content"],
+.dark [data-slot="alert-dialog-content"] {
+  background-color: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9) !important;
+}
+
+.dark [data-slot="dialog-title"],
+.dark [data-slot="alert-dialog-title"] {
+  color: #ffffff !important;
+}
+
+.dark [data-slot="dialog-description"],
+.dark [data-slot="alert-dialog-description"] {
+  color: #94a3b8 !important;
+}
+
+/* 8. Dropdown Menu, Popovers, & Select Options */
+.dark [data-slot="dropdown-menu-content"],
+.dark [data-slot="popover-content"],
+.dark [data-slot="select-content"] {
+  background-color: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85) !important;
+}
+
+.dark [data-slot="dropdown-menu-item"]:hover,
+.dark [data-slot="select-item"]:hover,
+.dark [data-slot="dropdown-menu-item"]:focus,
+.dark [data-slot="select-item"]:focus {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.dark [data-slot="dropdown-menu-separator"] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 9. Tombol Aksi Panel & Kartu Neumorphic (Manajemen & Absensi) */
+.dark button[class*="ECE8E1"],
+.dark a[class*="ECE8E1"],
+.dark div[class*="ECE8E1"] {
+  background: #0d141e !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 
+    4px 4px 12px rgba(0, 0, 0, 0.6),
+    -2px -2px 8px rgba(255, 255, 255, 0.03) !important;
+}
+
+.dark button[class*="ECE8E1"]:hover,
+.dark a[class*="ECE8E1"]:hover {
+  background: linear-gradient(145deg, #1e2a3b, #101822) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.dark div[class*="c8c4be"],
+.dark input[class*="c8c4be"] {
+  background: #070b10 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  box-shadow: 
+    inset 2px 2px 6px rgba(0, 0, 0, 0.8),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.03) !important;
+}
+
+/* 9b. Absensi Table & Card Dark Mode Overrides */
+.dark table thead tr {
+  background-color: #070b10 !important;
+}
+.dark table tbody tr {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+.dark table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+.dark table td {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #cbd5e1 !important;
+}
+.dark table td .text-slate-900 {
+  color: #ffffff !important;
+}
+.dark table td .text-slate-500,
+.dark table td .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+/* 10. Inset Elements & Icon Wells (Architectural Luxe Dark) */
+.dark .neu-inset,
+.dark [class*="neu-inset"] {
+  background: #0B0C0B !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  box-shadow:
+    inset 3px 3px 8px rgba(0, 0, 0, 0.85),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.03) !important;
+  color: #E5CFC0 !important;
+}
+
+.dark .neu-inset svg {
+  color: #B09582 !important;
+}
+
+/* 11. Badges & Status Pills */
+.dark .neu-pill-elevated {
+  background: linear-gradient(145deg, #16202c, #0d141e) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+
+/* 12. Border Dividers across Pages */
+.dark .divide-slate-200,
+.dark .divide-slate-100,
+.dark .divide-stone-200,
+.dark .divide-stone-100,
+.dark [class*="divide-black"] {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* 13. Skeleton Loaders in Dark Mode */
+.dark [data-slot="skeleton"],
+.dark .animate-pulse {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ========================================================
+   SYSTEM-WIDE CORPORATE PRESENTATION DECK HARMONIZATION
+   Unifies all inner public pages, admin panels, manajemen panels,
+   modals, tabs, cards, buttons & motion transitions
+   ======================================================== */
+
+/* 1. Convert legacy warm porcelain (#ECE8E1 / #FAF8F5) in Light Mode to Modern Kedesaan Alabaster (#F2F2EE) & Warm Stone (#DFDFD9) */
+html:not(.dark) .bg-\[\#ECE8E1\],
+html:not(.dark) main[class*="bg-[#ECE8E1]"],
+html:not(.dark) section[class*="bg-[#ECE8E1]"],
+html:not(.dark) div.min-h-screen[class*="bg-[#ECE8E1]"] {
+  background-color: #F2F2EE !important;
+}
+
+html:not(.dark) div:not(.min-h-screen)[class*="bg-[#ECE8E1]"],
+html:not(.dark) [class*="bg-[#FAF8F5]"] {
+  background-color: #DFDFD9 !important;
+}
+
+html:not(.dark) button[class*="bg-[#ECE8E1]"],
+html:not(.dark) a[class*="bg-[#ECE8E1]"] {
+  background-color: #FFFFFF !important;
+  border: 1px solid rgba(20, 21, 20, 0.1) !important;
+  color: #141514 !important;
+  box-shadow: 0 4px 14px rgba(20, 21, 20, 0.05) !important;
+}
+
+html:not(.dark) button[class*="bg-[#ECE8E1]"]:hover,
+html:not(.dark) a[class*="bg-[#ECE8E1]"]:hover {
+  background-color: #DFDFD9 !important;
+  border-color: rgba(176, 149, 130, 0.5) !important;
+  color: #141514 !important;
+}
+
+/* 2. Harmonize legacy warm clay neumorphic shadows (#c8c4be) to Architectural Luxe warm shadows */
+html:not(.dark) [class*="#c8c4be"] {
+  box-shadow:
+    0 10px 28px -6px rgba(20, 21, 20, 0.07),
+    0 2px 6px rgba(20, 21, 20, 0.03) !important;
+  border-color: rgba(20, 21, 20, 0.09) !important;
+}
+
+html:not(.dark) [class*="inset_"][class*="#c8c4be"] {
+  background-color: #DFDFD9 !important;
+  box-shadow: inset 0 2px 4px rgba(20, 21, 20, 0.05) !important;
+  border-color: rgba(20, 21, 20, 0.09) !important;
+}
+
+/* 3. Harmonize legacy lime (#d4e157 / #4c5b08) accents to Modern Kedesaan Warm Sand (#B09582) & Paddy Sage (#3F624D) */
+html:not(.dark) [class*="text-[#d4e157]"],
+html:not(.dark) [class*="text-[#4c5b08]"],
+html:not(.dark) [class*="text-[#506008]"],
+html:not(.dark) [class*="text-[#384405]"] {
+  color: #3F624D !important;
+}
+
+/* Inside dark cards / dark banners, keep accent Warm Sand (#E5CFC0) */
+.neu-card-elevated-dark [class*="text-[#d4e157]"],
+[class*="bg-slate-900"] [class*="text-[#d4e157]"],
+[class*="bg-[#070b10]"] [class*="text-[#d4e157]"],
+[class*="bg-[#111211]"] [class*="text-[#d4e157]"],
+.dark [class*="text-[#d4e157]"] {
+  color: #E5CFC0 !important;
+}
+
+[class*="bg-[#d4e157]"] {
+  background-color: #B09582 !important;
+  color: #ffffff !important;
+}
+
+[class*="bg-[#d4e157]/"] {
+  background-color: rgba(176, 149, 130, 0.16) !important;
+}
+
+[class*="border-[#d4e157]"] {
+  border-color: rgba(176, 149, 130, 0.45) !important;
+}
+
+.dark [class*="border-[#d4e157]"] {
+  border-color: rgba(176, 149, 130, 0.45) !important;
+}
+
+/* 4. Harmonize Tabs across Public Inner Pages, Admin, and Manajemen (Architectural Luxe) */
+html:not(.dark) [role="tablist"] {
+  background-color: #DFDFD9 !important;
+  border: 1px solid rgba(20, 21, 20, 0.08) !important;
+  box-shadow: inset 0 2px 4px rgba(17, 18, 17, 0.04) !important;
+}
+
+html:not(.dark) [role="tab"][data-state="active"] {
+  background-color: #111211 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(176, 149, 130, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(17, 18, 17, 0.14) !important;
+}
+
+/* 5. Smooth Page & Tab Transition Motion (Matching Landing Page Exponential Ease-Out) */
+@keyframes presentationSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[role="tabpanel"][data-state="active"],
+main > div > section {
+  animation: presentationSheetIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 6. WCAG AA Color Contrast Enforcement (Guarantees >= 4.5:1 contrast ratio on Light & Ice-Cyan surfaces) */
+html:not(.dark) .text-slate-500 {
+  color: #475569 !important;
+}
+
+html:not(.dark) [class*="bg-[#DFDFD9]"][class*="text-[#B09582]"],
+html:not(.dark) [class*="bg-[#DFDFD9]"] [class*="text-[#B09582]"] {
+  color: #08586E !important;
+}
+
+/* ============================================================================
+   7. ARCHITECTURAL DARK LUXURY EDITORIAL SYSTEM (.landing-luxe)
+   3-Layer Design Tokens (Primitive -> Semantic -> Component) scoped strictly
+   to the Landing Page so /admin/* and /manajemen/* remain untouched.
+   ============================================================================ */
+/* Hilangkan bezel/garis scrollbar putih di tepi kanan Landing Page agar tampilan full layar penuh */
+html:has(.landing-luxe),
+body:has(.landing-luxe) {
+  background-color: #0b0c0b;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  -ms-overflow-style: none;
+}
+
+@supports (scrollbar-width: none) {
+  html:has(.landing-luxe),
+  body:has(.landing-luxe) {
+    scrollbar-width: none;
+  }
+}
+
+html:has(.landing-luxe)::-webkit-scrollbar,
+body:has(.landing-luxe)::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.landing-luxe {
+  /* Primitive */
+  --luxe-obsidian: #111211;
+  --luxe-obsidian-deep: #0b0c0b;
+  --luxe-graphite: #1b1c1b;
+  --luxe-graphite-soft: #242524;
+  --luxe-stone-mid: #868681;
+  --luxe-stone-light: #dfdfd9;
+  --luxe-alabaster: #f2f2ee;
+  --luxe-sand: #b09582;
+  --luxe-sand-hover: #c1a693;
+  --luxe-sage: #3f624d;
+  --luxe-sage-light: #527962;
+  --luxe-amber-glow: rgba(217, 155, 102, 0.22);
+
+  /* Semantic */
+  --luxe-text-on-dark: #ffffff;
+  --luxe-text-muted-dark: #9c9d97;
+  --luxe-text-on-light: #141514;
+  --luxe-text-muted-light: #5c5d58;
+  --luxe-border-dark: rgba(255, 255, 255, 0.09);
+  --luxe-border-light: rgba(20, 21, 20, 0.09);
+
+  background-color: var(--luxe-obsidian-deep);
+  color: var(--luxe-text-on-dark);
+}
+
+/* Concentric warm sand arcs matching the reference accent bento card */
+.luxe-sand-card {
+  background-color: var(--luxe-sand);
+  background-image:
+    radial-gradient(circle at 82% 88%, rgba(255, 255, 255, 0.16) 0 26%, transparent 26.5%),
+    radial-gradient(circle at 82% 88%, rgba(255, 255, 255, 0.09) 0 48%, transparent 48.5%),
+    radial-gradient(circle at 82% 88%, rgba(255, 255, 255, 0.05) 0 70%, transparent 70.5%);
+}
+
+/* Monumental Hero Display Text with subtle bottom depth fade */
+.luxe-hero-wordmark {
+  background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.88) 72%, rgba(255, 255, 255, 0.16) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Floating Glass Bar matching reference top bar */
+.luxe-glass-bar {
+  background: rgba(22, 23, 22, 0.52);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.luxe-glass-bar-scrolled {
+  background: rgba(17, 18, 17, 0.84);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-luxe * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+
+
+
+
+
+/* ─── Animated Clouds (Light) & Twinkling Night Stars (Dark) ─── */
+@keyframes villageCloudSlow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes villageCloudMed {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes villageStarTwinkle {
+  0%, 100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+@keyframes villageShootingStar {
+  0%, 72% {
+    transform: translate3d(180px, 50px, 0);
+    opacity: 0;
+  }
+  76% {
+    opacity: 0.9;
+  }
+  88% {
+    transform: translate3d(680px, 195px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(680px, 195px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes villageMoonPulse {
+  0%, 100% {
+    opacity: 0.34;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.56;
+    transform: scale(1.05);
+  }
+}
+
+.village-anim-cloud-slow {
+  animation: villageCloudSlow 64s linear infinite;
+  will-change: transform;
+}
+
+.village-anim-cloud-med {
+  animation: villageCloudMed 48s linear infinite;
+  will-change: transform;
+}
+
+.village-anim-star {
+  animation: villageStarTwinkle 4.2s ease-in-out infinite;
+}
+
+.village-anim-shooting-star {
+  animation: villageShootingStar 12s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.village-anim-moon {
+  transform-origin: center;
+  animation: villageMoonPulse 7.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .village-anim-cloud-slow,
+  .village-anim-cloud-med,
+  .village-anim-star,
+  .village-anim-shooting-star,
+  .village-anim-moon {
+    animation: none !important;
+  }
+}

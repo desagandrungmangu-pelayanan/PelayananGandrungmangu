@@ -1,0 +1,121 @@
+{
+  "metadata": {
+    "source": "Kecamatan Gandrungmangu Dalam Angka 2025 (Volume 36, 2025)",
+    "publisher": "Badan Pusat Statistik Kabupaten Cilacap",
+    "catalogue": "1102001.3301100",
+    "publicationNumber": "33010.25018",
+    "dataYear": 2024,
+    "publicationYear": 2025,
+    "village": "Desa Gandrungmangu",
+    "villageCodeKemendagri": "33.01.10.2004",
+    "district": "Kecamatan Gandrungmangu",
+    "regency": "Kabupaten Cilacap",
+    "province": "Jawa Tengah",
+    "sourceDocument": "/data/kecamatan-gandrungmangu-dalam-angka-2025.md"
+  },
+  "geography": {
+    "areaKm2": 7.55,
+    "areaHa": 755,
+    "percentOfDistrictArea": 6.34,
+    "districtTotalAreaKm2": 119.26,
+    "distanceToDistrictCapitalKm": 5,
+    "distanceToRegencyCapitalKm": 46,
+    "districtAverageElevationMdpl": 15,
+    "districtBoundaries": {
+      "north": "Kecamatan Karangpucung",
+      "south": "Kecamatan Patimuan dan Kecamatan Kampung Laut",
+      "west": "Kecamatan Sidareja, Kecamatan Kedungreja, dan Kecamatan Karangpucung",
+      "east": "Kecamatan Bantarsari dan Kabupaten Banyumas"
+    }
+  },
+  "administration": {
+    "rwCount": 8,
+    "rtCount": 56,
+    "districtVillagesCount": 14,
+    "districtRwTotal": 89,
+    "districtRtTotal": 584,
+    "source": "BPS, Pemutakhiran Master File Desa (MFD) 2024"
+  },
+  "population": {
+    "total": 11287,
+    "male": 5800,
+    "female": 5487,
+    "malePercent": 51.39,
+    "femalePercent": 48.61,
+    "percentOfDistrictPopulation": 9.63,
+    "districtTotalPopulation": 117155,
+    "densityPerKm2": 1495,
+    "sexRatio": 105.70,
+    "householdsSolid": 3703,
+    "ageSummary": {
+      "children_0_14": 2580,
+      "productive_15_64": 7781,
+      "elderly_65_plus": 926,
+      "dependencyRatioPercent": 45.06
+    },
+    "ageGroups": [
+      { "group": "0-4", "male": 396, "female": 363, "total": 759 },
+      { "group": "5-9", "male": 449, "female": 437, "total": 886 },
+      { "group": "10-14", "male": 510, "female": 425, "total": 935 },
+      { "group": "15-19", "male": 408, "female": 391, "total": 799 },
+      { "group": "20-24", "male": 473, "female": 455, "total": 928 },
+      { "group": "25-29", "male": 514, "female": 466, "total": 980 },
+      { "group": "30-34", "male": 524, "female": 417, "total": 941 },
+      { "group": "35-39", "male": 441, "female": 419, "total": 860 },
+      { "group": "40-44", "male": 401, "female": 384, "total": 785 },
+      { "group": "45-49", "male": 359, "female": 344, "total": 703 },
+      { "group": "50-54", "male": 319, "female": 348, "total": 667 },
+      { "group": "55-59", "male": 295, "female": 345, "total": 640 },
+      { "group": "60-64", "male": 248, "female": 230, "total": 478 },
+      { "group": "65-69", "male": 201, "female": 171, "total": 372 },
+      { "group": "70-74", "male": 132, "female": 128, "total": 260 },
+      { "group": "75+", "male": 130, "female": 164, "total": 294 }
+    ],
+    "source": "Dinas Kependudukan dan Pencatatan Sipil Kabupaten Cilacap 2024"
+  },
+  "infrastructureAndPodes2024": {
+    "mainStreetLighting": "Listrik Pemerintah (PLN) — 14 dari 14 desa (100%)",
+    "majorityCookingFuel": "Elpiji 3 kg — 14 dari 14 desa (100%)",
+    "interVillageTransport": "Transportasi Darat — 14 dari 14 desa (100%)",
+    "naturalDisasterJanApr2024": "Tidak ada kejadian bencana alam & 0 korban jiwa (Jan–Apr 2024)",
+    "elementarySchoolAvailability": "Tersedia (14 dari 14 desa memiliki SD)",
+    "hotelOrInnCount": 0,
+    "districtContext": {
+      "schools2024_2025": {
+        "TK": 21,
+        "RA": 18,
+        "SD": 59,
+        "MI": 18,
+        "SMP": 13,
+        "MTs": 5,
+        "SMA": 2,
+        "SMK": 2,
+        "MA": 1
+      },
+      "healthFacilitiesVillages": {
+        "puskesmasRawatInap": 1,
+        "puskesmasTanpaRawatInap": 4,
+        "apotek": 6
+      },
+      "disasterMitigationVillages": {
+        "earlyWarningSystem": 2,
+        "safetyEquipment": 8,
+        "evacuationSignRoute": 5,
+        "riverDrainageNormalization": 13
+      },
+      "bankingAndTradeVillages": {
+        "governmentBank": 2,
+        "bpr": 1,
+        "kud": 2,
+        "kospin": 3,
+        "shoppingComplex": 5,
+        "permanentMarket": 6,
+        "semiPermanentMarket": 3,
+        "minimarket": 10,
+        "restaurant": 6,
+        "postOffice": 2,
+        "privateExpedition": 5
+      }
+    }
+  }
+}
