@@ -14,6 +14,7 @@ import { News } from '@/lib/types';
 import { getVideoEmbedUrl, getVideoPlatform } from '@/lib/video-utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NewsImageGrid } from '@/components/news-image-grid';
+import { FormattedNarrative } from '@/lib/narrative-formatter';
 
 export function BeritaDetailClient() {
   const params = useParams();
@@ -42,7 +43,10 @@ export function BeritaDetailClient() {
     return doc(firestore, 'news', id);
   }, [firestore, id]);
 
-  const { data: news, isLoading } = useDoc<News>(newsRef);
+  const { data: news, isLoading } = useDoc<News>(newsRef, {
+    realtime: true,
+    suppressGlobalError: true,
+  });
 
   const isVideoNews = news?.mediaType === 'video' || Boolean(news?.videoUrl);
   const videoEmbedUrl = getVideoEmbedUrl(news?.videoUrl || undefined);
@@ -185,24 +189,16 @@ export function BeritaDetailClient() {
             )}
 
             {!isVideoNews && (
-              <div className="prose prose-slate max-w-none">
-                <div className="space-y-5 sm:space-y-6 text-slate-800">
-                  {news.content
-                    ?.split(/\n\s*\n+/)
-                    .map((paragraph, index) => (
-                      <p
-                        key={`${news.id}-${index}`}
-                        className="text-sm sm:text-base md:text-lg leading-relaxed text-left sm:text-justify whitespace-pre-wrap font-sans break-words text-stone-800"
-                      >
-                        {index === 0 && (
-                          <span className="neu-pill text-xs font-black text-emerald-800 uppercase mr-2.5 px-2.5 py-1">
-                            Gandrungmangu —
-                          </span>
-                        )}
-                        {paragraph.trim()}
-                      </p>
-                    ))}
+              <div className="prose prose-slate max-w-none space-y-4">
+                <div>
+                  <span className="neu-pill text-xs font-black text-[#3F624D] uppercase px-3 py-1">
+                    Gandrungmangu —
+                  </span>
                 </div>
+                <FormattedNarrative
+                  content={news.content}
+                  className="text-sm sm:text-base md:text-lg leading-relaxed text-stone-800 space-y-4 sm:space-y-5"
+                />
               </div>
             )}
 

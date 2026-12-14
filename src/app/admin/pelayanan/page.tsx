@@ -294,16 +294,30 @@ export default function AdminPelayananPage() {
           title="Manajemen Pelayanan Desa"
           description="Atur seluruh redaksi, isian menu, dan dokumen lampiran pada halaman Pelayanan Desa."
         />
-        <Button
-          type="button"
-          size="sm"
-          onClick={handleSyncBps}
-          disabled={isSyncingBps}
-          className="h-9 gap-1.5 text-xs font-bold bg-[#111211] hover:bg-[#B09582] text-white shrink-0 self-start sm:self-end"
-        >
-          {isSyncingBps ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5 text-[#f4c430]" />}
-          <span>{isSyncingBps ? 'Menyinkronkan...' : 'Isi Data BPS 2025 (Semua Menu)'}</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-end">
+          <a href="/pelayanan-desa" target="_blank" rel="noopener noreferrer">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-9 gap-1.5 text-xs font-bold border-slate-300 bg-white hover:bg-slate-50 text-slate-800"
+            >
+              <Eye className="h-3.5 w-3.5 text-[#3F624D]" />
+              <span>Lihat Tampilan Publik</span>
+              <ExternalLink className="h-3 w-3 opacity-60" />
+            </Button>
+          </a>
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleSyncBps}
+            disabled={isSyncingBps}
+            className="h-9 gap-1.5 text-xs font-bold bg-[#111211] hover:bg-[#B09582] text-white"
+          >
+            {isSyncingBps ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5 text-[#f4c430]" />}
+            <span>{isSyncingBps ? 'Menyinkronkan...' : 'Isi Data BPS 2025 (Semua Menu)'}</span>
+          </Button>
+        </div>
       </div>
 
       <Tabs defaultValue="konten" className="w-full">
@@ -474,11 +488,11 @@ export default function AdminPelayananPage() {
                            <div className="flex items-center gap-1 text-[9px] font-bold text-slate-400 uppercase">
                              <div className={cn(
                                "p-0.5 rounded",
-                               docItem.fileId.startsWith('http') ? "text-amber-600" : "text-emerald-600"
+                               docItem.fileId?.startsWith('http') ? "text-amber-600" : "text-emerald-600"
                              )}>
-                               {docItem.fileId.startsWith('http') ? <Cloud className="h-3 w-3" /> : <Globe className="h-3 w-3" />}
+                               {docItem.fileId?.startsWith('http') ? <Cloud className="h-3 w-3" /> : <Globe className="h-3 w-3" />}
                              </div>
-                             <span className="truncate max-w-[130px]">{docItem.fileName}</span>
+                             <span className="truncate max-w-[130px]">{docItem.fileName || (docItem.link ? 'Tautan Eksternal' : '-')}</span>
                            </div>
                          </div>
                        </div>
@@ -491,12 +505,22 @@ export default function AdminPelayananPage() {
                        )}
 
                        <div className="flex items-center gap-1.5 pt-1.5 border-t border-slate-100">
-                         <Button variant="outline" size="sm" className="h-8 px-2.5 text-[10px] font-bold rounded-lg flex-1 gap-1" asChild>
-                           <a href={docItem.fileId.startsWith('http') ? docItem.fileId : `https://drive.google.com/file/d/${docItem.fileId}/view`} target="_blank" rel="noopener noreferrer">
-                             <ExternalLink className="h-3 w-3" />
-                             <span>Buka File</span>
-                           </a>
-                         </Button>
+                         {(docItem.fileId || docItem.link) && (
+                           <Button variant="outline" size="sm" className="h-8 px-2.5 text-[10px] font-bold rounded-lg flex-1 gap-1" asChild>
+                             <a
+                               href={
+                                 docItem.fileId
+                                   ? (docItem.fileId.startsWith('http') ? docItem.fileId : `https://drive.google.com/file/d/${docItem.fileId}/view`)
+                                   : (docItem.link?.startsWith('http') ? docItem.link : `https://${docItem.link}`)
+                               }
+                               target="_blank"
+                               rel="noopener noreferrer"
+                             >
+                               <ExternalLink className="h-3 w-3" />
+                               <span>Buka File</span>
+                             </a>
+                           </Button>
+                         )}
                          <Button variant="outline" size="sm" className="h-8 px-2.5 text-[10px] font-bold rounded-lg text-emerald-700 hover:text-emerald-800 border-emerald-200 hover:bg-emerald-50 gap-1" onClick={() => handleEdit(docItem)}>
                            <Edit className="h-3 w-3" />
                            <span>Edit</span>
@@ -556,11 +580,11 @@ export default function AdminPelayananPage() {
                              <div className="flex items-center gap-2">
                                 <div className={cn(
                                   "p-1.5 sm:p-2 rounded-lg",
-                                  docItem.fileId.startsWith('http') ? "bg-amber-50 text-amber-600" : "bg-emerald-50 text-emerald-600"
+                                  docItem.fileId?.startsWith('http') ? "bg-amber-50 text-amber-600" : "bg-emerald-50 text-emerald-600"
                                  )}>
-                                  {docItem.fileId.startsWith('http') ? <Cloud className="h-3.5 w-3.5" /> : <Globe className="h-3.5 w-3.5" />}
+                                  {docItem.fileId?.startsWith('http') ? <Cloud className="h-3.5 w-3.5" /> : <Globe className="h-3.5 w-3.5" />}
                                 </div>
-                                <span className="text-[10px] font-bold text-slate-400 uppercase truncate max-w-[120px] sm:max-w-[150px]">{docItem.fileName}</span>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase truncate max-w-[120px] sm:max-w-[150px]">{docItem.fileName || (docItem.link ? 'Tautan Eksternal' : '-')}</span>
                              </div>
                           </TableCell>
                           <TableCell className="text-right pr-4 sm:pr-8">
@@ -573,11 +597,13 @@ export default function AdminPelayananPage() {
                                     </a>
                                   </Button>
                                 )}
-                                <Button variant="outline" size="icon" className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl" asChild title={docItem.category === 'pojok-baca' ? 'Lihat Gambar Sampul' : 'Buka File'}>
-                                  <a href={docItem.fileId.startsWith('http') ? docItem.fileId : `https://drive.google.com/file/d/${docItem.fileId}/view`} target="_blank" rel="noopener noreferrer">
-                                    {docItem.category === 'pojok-baca' ? <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
-                                  </a>
-                                </Button>
+                                {docItem.fileId && (
+                                  <Button variant="outline" size="icon" className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl" asChild title={docItem.category === 'pojok-baca' ? 'Lihat Gambar Sampul' : 'Buka File'}>
+                                    <a href={docItem.fileId.startsWith('http') ? docItem.fileId : `https://drive.google.com/file/d/${docItem.fileId}/view`} target="_blank" rel="noopener noreferrer">
+                                      {docItem.category === 'pojok-baca' ? <Eye className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
+                                    </a>
+                                  </Button>
+                                )}
                                 <Button variant="outline" size="icon" className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl hover:text-emerald-700 hover:border-emerald-300" onClick={() => handleEdit(docItem)} title="Edit">
                                   <Edit className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                                 </Button>

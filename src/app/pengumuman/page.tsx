@@ -21,15 +21,20 @@ export default function PengumumanPage() {
     return query(collection(firestore, 'announcements'), orderBy('publishDate', 'desc'), limit(50));
   }, [firestore]);
 
-  const { data: announcements, isLoading, error } = useCollection<Announcement>(announcementsQuery);
+  const { data: announcements, isLoading, error } = useCollection<Announcement>(announcementsQuery, {
+    suppressGlobalError: true,
+  });
 
   const formatDate = (date: any) => {
     if (!date) return '-';
-    return date.toDate().toLocaleDateString('id-ID', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
+    if (typeof date?.toDate === 'function') {
+      return date.toDate().toLocaleDateString('id-ID', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+    return String(date);
   };
 
   return (

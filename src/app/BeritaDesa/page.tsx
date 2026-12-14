@@ -27,6 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { KineticHeading, VillageContourOrnament } from '@/components/motion/VillageMotion';
+import { stripNarrativeFormatting } from '@/lib/narrative-formatter';
 
 const POPULAR_TAGS = ['PERTANIAN', 'PEMBANGUNAN', 'CILACAP', 'DESA DIGITAL', 'GOTONG ROYONG', 'KESEHATAN'];
 
@@ -209,7 +210,10 @@ export default function PublicBeritaListPage() {
     return query(collection(firestore, 'news'), orderBy('updatedAt', 'desc'));
   }, [firestore]);
 
-  const { data: allNews, isLoading } = useCollection<News>(newsQuery);
+  const { data: allNews, isLoading } = useCollection<News>(newsQuery, {
+    realtime: true,
+    suppressGlobalError: true,
+  });
 
   const effectiveNews = useMemo(() => {
     if (allNews && allNews.length > 0) return allNews;
@@ -740,10 +744,10 @@ export default function PublicBeritaListPage() {
                           </h3>
                         </Link>
 
-                        {/* Excerpt */}
-                        {item.subtitle && (
-                          <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed font-sans">
-                            {item.subtitle}
+                        {/* Excerpt (Rata Kiri-Kanan) */}
+                        {(item.subtitle || item.content) && (
+                          <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed font-sans text-justify">
+                            {stripNarrativeFormatting(item.subtitle || item.content)}
                           </p>
                         )}
                       </div>

@@ -792,6 +792,22 @@ function SambutanTab({ profileData }: { profileData?: any }) {
 function KenaliTab({ data, isLoading, profileData }: { data: any, isLoading: boolean, profileData?: any }) {
   const [subTab, setSubTab] = useState('perangkat');
 
+  const visiText =
+    profileData?.visiText ||
+    'Mewujudkan Desa Gandrungmangu yang Mandiri, Sejahtera, Berkarakter, dan Berkelanjutan melalui Tata Kelola Pemerintahan yang Bersih, Partisipatif, dan Berorientasi Pelayanan.';
+  const misiList: string[] =
+    Array.isArray(profileData?.misiList) && profileData.misiList.length > 0
+      ? profileData.misiList
+      : [
+          'Meningkatkan kualitas tata kelola pemerintahan desa yang transparan, akuntabel, dan berbasis teknologi informasi.',
+          'Mengembangkan perekonomian desa berbasis potensi lokal pertanian, UMKM, dan penguatan kelembagaan BUMDes.',
+          'Meningkatkan ketersediaan dan kualitas infrastruktur pedesaan yang merata dan berwawasan lingkungan.',
+          'Meningkatkan kualitas sumber daya manusia melalui pelayanan pendidikan, kesehatan, dan pembinaan generasi muda.',
+          'Memperkokoh kerukunan masyarakat berlandaskan nilai-nilai keagamaan, kearifan lokal, dan semangat gotong royong.',
+        ];
+  const budayaKerja =
+    profileData?.budayaKerja || 'RESPONSIF, TRANSPARAN, AKUNTABEL, DAN GOTONG ROYONG';
+
   const subCategories = [
     { id: 'perangkat', label: 'Perangkat Desa', icon: UserCircle2, count: data.perangkat?.length || 0 },
     { id: 'bpd', label: 'BPD Desa', icon: ShieldCheck, count: data.bpd?.length || 0 },
@@ -804,15 +820,49 @@ function KenaliTab({ data, isLoading, profileData }: { data: any, isLoading: boo
     <div className="space-y-6 sm:space-y-10">
       <div className="space-y-2 sm:space-y-3">
         <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#B09582] dark:text-[#B09582] uppercase">
-          <span className="w-5 h-[2px] bg-[#B09582] dark:bg-cyan-300 shrink-0" />
-          <span>Aparatur & Kelembagaan</span>
+          <span className="w-5 h-[2px] bg-[#B09582] dark:bg-[#B09582] shrink-0" />
+          <span>Aparatur, Visi Misi &amp; Kelembagaan</span>
         </div>
         <h2 className="text-2xl sm:text-4xl font-display font-semibold tracking-tight text-slate-900 dark:text-white">
-          Struktur <span className="text-[#B09582] dark:text-[#B09582]">Pemerintahan</span>
+          Kenali <span className="text-[#B09582] dark:text-[#B09582]">Pemerintah Desa</span>
         </h2>
-        <p className="text-slate-600 dark:text-slate-300 font-medium text-xs sm:text-sm md:text-base border-l-4 border-[#B09582] dark:border-cyan-400 pl-3 sm:pl-4 uppercase tracking-tight">
-          Mengenal Pelayan Masyarakat & Lembaga Desa Gandrungmangu (8 RW & 56 RT)
+        <p className="text-slate-600 dark:text-slate-300 font-medium text-xs sm:text-sm md:text-base border-l-4 border-[#B09582] pl-3 sm:pl-4 uppercase tracking-tight">
+          Mengenal Visi, Misi, Budaya Kerja, Pelayan Masyarakat &amp; Lembaga Desa Gandrungmangu
         </p>
+      </div>
+
+      {/* VISI, MISI & BUDAYA KERJA (SINKRON LANGSUNG DARI /admin/profil-desa TAB 2) */}
+      <div className="bg-[#111211] text-white rounded-[22px] p-5 sm:p-8 border border-white/10 shadow-lg space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[#E5CFC0]">
+            Visi, Misi &amp; Budaya Kerja
+          </span>
+          <span className="px-3 py-1 rounded-full bg-white/10 border border-white/10 text-[10px] font-mono font-bold uppercase tracking-wider text-[#E5CFC0]">
+            {budayaKerja}
+          </span>
+        </div>
+
+        <div className="space-y-1.5">
+          <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#B09582]">Visi Desa</p>
+          <p className="text-sm sm:text-base md:text-lg font-display font-medium text-white leading-relaxed">
+            &ldquo;{visiText}&rdquo;
+          </p>
+        </div>
+
+        <div className="space-y-2 pt-2 border-t border-white/10">
+          <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#B09582]">Misi Pembangunan</p>
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {misiList.map((misi, idx) => (
+              <li
+                key={idx}
+                className="flex items-start gap-2.5 p-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-slate-200 leading-relaxed"
+              >
+                <CheckCircle2 className="h-4 w-4 text-[#B09582] shrink-0 mt-0.5" />
+                <span>{misi.replace(/^\d+\.\s*/, '')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <Tabs value={subTab} onValueChange={setSubTab} className="w-full space-y-4 sm:space-y-8">
@@ -1331,17 +1381,42 @@ function PetaTab({ profileData }: { profileData?: any }) {
 }
 
 function WilayahTab({ profileData }: { profileData?: any }) {
-  const luasWilayahStr = profileData?.luasWilayah || profileData?.luasWilayahKm2 || '7,55';
-  const totalPendudukNum = profileData?.totalPenduduk ? Number(profileData.totalPenduduk) : (profileData?.jumlahPenduduk ? Number(profileData.jumlahPenduduk) : 11287);
+  const rawLuas = profileData?.luasWilayah ?? profileData?.luasWilayahKm2;
+  const luasWilayahStr =
+    typeof rawLuas === 'number'
+      ? rawLuas.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : rawLuas || '7,55';
+  const totalPendudukNum = profileData?.totalPenduduk
+    ? Number(profileData.totalPenduduk)
+    : profileData?.jumlahPenduduk
+      ? Number(profileData.jumlahPenduduk)
+      : 11287;
   const totalPendudukStr = totalPendudukNum.toLocaleString('id-ID');
-  const kepadatanStr = profileData?.kepadatanPenduduk || '1.495 jiwa/km²';
-  const rasioGenderStr = profileData?.rasioJenisKelamin || '105,70';
-  const rwStr = profileData?.jumlahRw || profileData?.jumlahRW || '8';
-  const rtStr = profileData?.jumlahRt || profileData?.jumlahRT || '56';
-  const jarakKecStr = profileData?.jarakKecamatan || profileData?.jarakKecamatanKm || '5';
-  const jarakKabStr = profileData?.jarakKabupaten || profileData?.jarakKabupatenKm || '46';
-  const lakiStr = profileData?.pendudukLakiLaki || '5.800';
-  const peremStr = profileData?.pendudukPerempuan || '5.487';
+  const rawKepadatan = profileData?.kepadatanPenduduk;
+  const kepadatanStr =
+    typeof rawKepadatan === 'number'
+      ? `${rawKepadatan.toLocaleString('id-ID')} jiwa/km²`
+      : rawKepadatan
+        ? String(rawKepadatan).includes('jiwa')
+          ? String(rawKepadatan)
+          : `${rawKepadatan} jiwa/km²`
+        : '1.495 jiwa/km²';
+  const rasioGenderStr = profileData?.rasioJenisKelamin
+    ? String(profileData.rasioJenisKelamin).replace('.', ',')
+    : '105,70';
+  const rwStr = profileData?.jumlahRW ?? profileData?.jumlahRw ?? '8';
+  const rtStr = profileData?.jumlahRT ?? profileData?.jumlahRt ?? '56';
+  const jarakKecStr = profileData?.jarakKecamatanKm ?? profileData?.jarakKecamatan ?? '5';
+  const jarakKabStr = profileData?.jarakKabupatenKm ?? profileData?.jarakKabupaten ?? '46';
+  const rawLaki = profileData?.jumlahLakiLaki ?? profileData?.pendudukLakiLaki;
+  const rawPerem = profileData?.jumlahPerempuan ?? profileData?.pendudukPerempuan;
+  const lakiStr =
+    typeof rawLaki === 'number' ? rawLaki.toLocaleString('id-ID') : rawLaki || '5.800';
+  const peremStr =
+    typeof rawPerem === 'number' ? rawPerem.toLocaleString('id-ID') : rawPerem || '5.487';
+  const catatanSumberBps =
+    profileData?.catatanSumberBps ||
+    'Berdasarkan data kependudukan resmi yang dimuat dalam Kecamatan Gandrungmangu Dalam Angka 2025 (BPS Kabupaten Cilacap).';
 
   // 1. Data Singkat & Indikator Resmi BPS 2025 (Kondisi 2024 / Pembaruan Profil)
   const dataSingkat = [
@@ -1541,7 +1616,7 @@ function WilayahTab({ profileData }: { profileData?: any }) {
             Dinamika & Komposisi Kependudukan
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-            Berdasarkan data kependudukan resmi yang dimuat dalam <em>Kecamatan Gandrungmangu Dalam Angka 2025</em>, jumlah penduduk Desa Gandrungmangu mencapai <strong>{totalPendudukStr} jiwa</strong>. Komposisi penduduk terdiri atas {lakiStr} jiwa laki-laki (51,39%) dan {peremStr} jiwa perempuan (48,61%). Jumlah tersebut setara dengan <strong>9,63%</strong> dari seluruh penduduk Kecamatan Gandrungmangu (117.155 jiwa) — desa berpenduduk terbesar di kecamatan.
+            {catatanSumberBps} Jumlah penduduk Desa Gandrungmangu tercatat mencapai <strong>{totalPendudukStr} jiwa</strong>, terdiri atas <strong>{lakiStr} jiwa laki-laki</strong> dan <strong>{peremStr} jiwa perempuan</strong> dengan kepadatan <strong>{kepadatanStr}</strong>.
           </p>
         </div>
 
@@ -2085,6 +2160,11 @@ function PotensiTab({ profileData }: { profileData?: any }) {
         <p className="text-slate-500 font-bold uppercase text-[10px] sm:text-xs tracking-wider">
           Pertanian • UMKM • Sumber Daya Manusia • Kepemudaan • Budaya • Ekonomi Digital • Ketahanan Pangan
         </p>
+        {profileData?.ringkasanPotensi && (
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-medium pt-1">
+            {profileData.ringkasanPotensi}
+          </p>
+        )}
       </div>
 
       {/* 7 POTENSI UNGGULAN GRID */}

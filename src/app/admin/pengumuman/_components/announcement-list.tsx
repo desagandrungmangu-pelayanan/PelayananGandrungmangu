@@ -32,7 +32,10 @@ export function AnnouncementList() {
     return query(collection(firestore, 'announcements'), orderBy('publishDate', 'desc'));
   }, [firestore]);
 
-  const { data: announcements, isLoading } = useCollection<Announcement>(announcementsQuery);
+  const { data: announcements, isLoading } = useCollection<Announcement>(announcementsQuery, {
+    realtime: true,
+    suppressGlobalError: true,
+  });
 
   const handleDelete = async (id: string) => {
     if (!firestore) return;

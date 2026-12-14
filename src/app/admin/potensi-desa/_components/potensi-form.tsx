@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -17,9 +17,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useFirestore } from '@/firebase';
 import { doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Save, Image as ImageIcon, X, ArrowLeft, ArrowRight } from 'lucide-react';
+import {
+  Loader2,
+  Save,
+  Image as ImageIcon,
+  X,
+  ArrowLeft,
+  ArrowRight,
+  Bold,
+  Italic,
+  Underline,
+  List,
+  ListOrdered,
+  Heading3,
+  Quote,
+  Eye,
+  Edit3,
+} from 'lucide-react';
 import { PotensiDesa } from '@/lib/types';
 import { uploadToCloudinary } from '@/lib/upload-cloudinary';
+import { FormattedNarrative } from '@/lib/narrative-formatter';
 
 interface PotensiFormProps {
   open: boolean;
@@ -45,8 +62,54 @@ export function PotensiForm({ open, onOpenChange, potensi }: PotensiFormProps) {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [narrativeMode, setNarrativeMode] = useState<'edit' | 'preview'>('edit');
+  const narrativeRef = useRef<HTMLTextAreaElement | null>(null);
   const firestore = useFirestore();
   const { toast } = useToast();
+
+  const applyWrapFormat = (prefix: string, suffix: string, placeholder: string) => {
+    const el = narrativeRef.current;
+    const text = formData.narrative;
+    if (!el) {
+      setFormData((prev) => ({ ...prev, narrative: `${prev.narrative}${prefix}${placeholder}${suffix}` }));
+      return;
+    }
+    const start = el.selectionStart ?? text.length;
+    const end = el.selectionEnd ?? text.length;
+    const selected = text.slice(start, end) || placeholder;
+    const next = text.slice(0, start) + prefix + selected + suffix + text.slice(end);
+    setFormData((prev) => ({ ...prev, narrative: next }));
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
+    });
+  };
+
+  const applyLinePrefix = (mode: 'bullet' | 'number' | 'heading' | 'quote') => {
+    const el = narrativeRef.current;
+    const text = formData.narrative;
+    if (!el) return;
+    const start = el.selectionStart ?? text.length;
+    const end = el.selectionEnd ?? text.length;
+    const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+    const selectedChunk = text.slice(lineStart, end) || (mode === 'heading' ? 'Sub Judul' : mode === 'quote' ? 'Kutipan penting' : 'Poin uraian');
+    const lines = selectedChunk.split('\n');
+    const formatted = lines
+      .map((line, idx) => {
+        const clean = line.replace(/^(#{1,3}\s+|>\s?|[-•*]\s+|\d+[.)]\s+)/, '');
+        if (mode === 'bullet') return `- ${clean}`;
+        if (mode === 'number') return `${idx + 1}. ${clean}`;
+        if (mode === 'heading') return `### ${clean}`;
+        return `> ${clean}`;
+      })
+      .join('\n');
+    const next = text.slice(0, lineStart) + formatted + text.slice(end);
+    setFormData((prev) => ({ ...prev, narrative: next }));
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(lineStart, lineStart + formatted.length);
+    });
+  };
 
   useEffect(() => {
     if (potensi) {
@@ -314,14 +377,136 @@ export function PotensiForm({ open, onOpenChange, potensi }: PotensiFormProps) {
           </div>
 
           <div className="space-y-1.5 sm:space-y-2">
-            <Label htmlFor="narrative" className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-600">Narasi / Ulasan Lengkap</Label>
-            <Textarea
-              id="narrative"
-              value={formData.narrative}
-              onChange={(e) => setFormData(prev => ({ ...prev, narrative: e.target.value }))}
-              placeholder="Tulis narasi lengkap mengenai potensi desa di sini..."
-              className="rounded-xl border-slate-200 min-h-[120px] sm:min-h-[140px] text-xs sm:text-sm font-semibold text-slate-700 placeholder-slate-400 bg-slate-50/50 focus:bg-white transition-all p-3 sm:p-4 resize-none leading-relaxed"
-            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="narrative" className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-600">
+                Narasi / Ulasan Lengkap
+              </Label>
+              <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setNarrativeMode('edit')}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    narrativeMode === 'edit'
+                      ? 'bg-[#111211] text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Edit3 className="h-3 w-3" />
+                  <span>Tulis</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNarrativeMode('preview')}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    narrativeMode === 'preview'
+                      ? 'bg-[#111211] text-white shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Eye className="h-3 w-3" />
+                  <span>Pratinjau</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Toolbar Redaksi: Bold, Miring, Garis Bawah, Sub-Judul, Poin Dot, Poin Angka, Kutipan */}
+            {narrativeMode === 'edit' && (
+              <div className="flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-slate-100/90 border border-slate-200">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => applyWrapFormat('**', '**', 'teks tebal')}
+                  className="h-7 px-2 rounded-lg text-slate-700 hover:bg-white hover:text-slate-950"
+                  title="Tebal (Bold)"
+                >
+                  <Bold className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => applyWrapFormat('*', '*', 'teks miring')}
+                  className="h-7 px-2 rounded-lg text-slate-700 hover:bg-white hover:text-slate-950"
+                  title="Miring (Italic)"
+                >
+                  <Italic className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => applyWrapFormat('__', '__', 'garis bawah')}
+                  className="h-7 px-2 rounded-lg text-slate-700 hover:bg-white hover:text-slate-950"
+                  title="Garis Bawah (Underline)"
+                >
+                  <Underline className="h-3.5 w-3.5" />
+                </Button>
+                <div className="h-4 w-px bg-slate-300 mx-0.5" />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => applyLinePrefix('heading')}
+                  className="h-7 px-2 rounded-lg text-slate-700 hover:bg-white hover:text-slate-950"
+                  title="Sub-Judul"
+                >
+                  <Heading3 className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => applyLinePrefix('bullet')}
+                  className="h-7 px-2 rounded-lg text-slate-700 hover:bg-white hover:text-slate-950"
+                  title="Poin Bullet (Dot)"
+                >
+                  <List className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => applyLinePrefix('number')}
+                  className="h-7 px-2 rounded-lg text-slate-700 hover:bg-white hover:text-slate-950"
+                  title="Poin Nomor (1, 2, 3)"
+                >
+                  <ListOrdered className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => applyLinePrefix('quote')}
+                  className="h-7 px-2 rounded-lg text-slate-700 hover:bg-white hover:text-slate-950"
+                  title="Kutipan / Highlight"
+                >
+                  <Quote className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            )}
+
+            {narrativeMode === 'edit' ? (
+              <Textarea
+                ref={narrativeRef}
+                id="narrative"
+                value={formData.narrative}
+                onChange={(e) => setFormData(prev => ({ ...prev, narrative: e.target.value }))}
+                placeholder="Tulis narasi lengkap di sini... Gunakan tombol di atas untuk **tebal**, *miring*, - poin dot, atau 1. poin angka."
+                className="rounded-xl border-slate-200 min-h-[150px] sm:min-h-[180px] text-xs sm:text-sm font-medium text-slate-700 placeholder-slate-400 bg-slate-50/50 focus:bg-white transition-all p-3 sm:p-4 resize-y leading-relaxed"
+              />
+            ) : (
+              <div className="rounded-xl border border-slate-200 bg-[#FAF9F6] min-h-[150px] sm:min-h-[180px] p-4">
+                {formData.narrative.trim() ? (
+                  <FormattedNarrative content={formData.narrative} />
+                ) : (
+                  <p className="text-xs text-slate-400 italic">Belum ada narasi untuk dipratinjau.</p>
+                )}
+              </div>
+            )}
+            <p className="text-[10px] text-slate-400 font-medium">
+              Mendukung **tebal**, *miring*, __garis bawah__, ### Sub-Judul, - poin dot, 1. poin angka, &gt; kutipan. Otomatis tampil rata kiri-kanan di halaman publik.
+            </p>
           </div>
 
           <div className="space-y-2 sm:space-y-3">

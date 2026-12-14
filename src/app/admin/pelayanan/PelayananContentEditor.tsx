@@ -240,11 +240,20 @@ export function PelayananContentEditor() {
     if (!firestore) return null;
     return query(
       collection(firestore, 'pelayananDocs'),
-      where('category', '==', 'pojok-baca'),
-      orderBy('createdAt', 'desc')
+      where('category', '==', 'pojok-baca')
     );
   }, [firestore]);
-  const { data: pojokDocs } = useCollection<PelayananDoc>(pojokDocsQuery);
+  const { data: rawPojokDocs } = useCollection<PelayananDoc>(pojokDocsQuery, {
+    suppressGlobalError: true,
+  });
+  const pojokDocs = useMemo(() => {
+    if (!rawPojokDocs) return null;
+    return [...rawPojokDocs].sort((a: any, b: any) => {
+      const aSec = a?.createdAt?.seconds ?? 0;
+      const bSec = b?.createdAt?.seconds ?? 0;
+      return bSec - aSec;
+    });
+  }, [rawPojokDocs]);
 
   const savedContent = useMemo(() => mergePelayananContent(stored), [stored]);
 

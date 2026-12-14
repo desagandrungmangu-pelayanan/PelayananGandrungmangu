@@ -34,23 +34,73 @@ export function StatisticsSection() {
   const [viewMode, setViewMode] = useState<'summary' | 'charts'>('summary');
   const firestore = useFirestore();
 
+  const profileRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'villageProfile', 'default');
+  }, [firestore]);
+
   const statsRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'villageProfile', 'statistics');
   }, [firestore]);
 
-  const { data: statsDoc } = useDoc<any>(statsRef);
+  const { data: profileDoc } = useDoc<any>(profileRef, { suppressGlobalError: true });
+  const { data: statsDoc } = useDoc<any>(statsRef, { suppressGlobalError: true });
 
-  // Fallback resmi BPS Kabupaten Cilacap 2025 (Desa Gandrungmangu)
-  const totalPenduduk = statsDoc?.total ? Number(statsDoc.total).toLocaleString('id-ID') : '11.287';
+  // Prioritaskan data resmi Profil Desa (villageProfile/default) agar sinkron dengan /profil-desa
+  const totalPendudukNum = Number(
+    profileDoc?.jumlahPenduduk ?? profileDoc?.totalPenduduk ?? statsDoc?.total ?? 11287
+  );
   const totalKK = statsDoc?.totalKK ? Number(statsDoc.totalKK).toLocaleString('id-ID') : '3.703';
-  const male = statsDoc?.maleCount ?? 5800;
-  const female = statsDoc?.femaleCount ?? 5487;
+  const male = Number(
+    profileDoc?.jumlahLakiLaki ?? profileDoc?.pendudukLakiLaki ?? statsDoc?.maleCount ?? 5800
+  );
+  const female = Number(
+    profileDoc?.jumlahPerempuan ?? profileDoc?.pendudukPerempuan ?? statsDoc?.femaleCount ?? 5487
+  );
   const totalNum = male + female || 1;
   const malePct = ((male / totalNum) * 100).toFixed(2).replace('.', ',');
   const femalePct = ((female / totalNum) * 100).toFixed(2).replace('.', ',');
-  const maleFormatted = Number(male).toLocaleString('id-ID');
-  const femaleFormatted = Number(female).toLocaleString('id-ID');
+  const maleFormatted = male.toLocaleString('id-ID');
+  const femaleFormatted = female.toLocaleString('id-ID');
+
+  const luasNum = Number(profileDoc?.luasWilayahKm2 ?? profileDoc?.luasWilayah ?? 7.55) || 7.55;
+  const luasFormatted = luasNum.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const luasKecPct = ((luasNum / 119.08) * 100).toFixed(2).replace('.', ',');
+  const kepadatanNum = Number(profileDoc?.kepadatanPenduduk) || Math.round(totalPendudukNum / luasNum);
+  const rasioGenderStr = ((male / (female || 1)) * 100).toFixed(2).replace('.', ',');
+  const rwCount = Number(profileDoc?.jumlahRW ?? profileDoc?.jumlahRw ?? 8) || 8;
+  const rtCount = Number(profileDoc?.jumlahRT ?? profileDoc?.jumlahRt ?? 56) || 56;
+  const jarakKec = profileDoc?.jarakKecamatanKm ?? profileDoc?.jarakKecamatan ?? 5;
+
+  // Komposisi usia dinamis dari statsDoc.ageData (selaras dengan totalPendudukNum)
+  const rawAgeData: Array<{ name: string; value: number }> =
+    Array.isArray(statsDoc?.ageData) && statsDoc.ageData.length >= 3
+      ? statsDoc.ageData
+      : [
+          { name: 'Usia Anak (0–14 th)', value: Math.round(totalPendudukNum * 0.2286) },
+          { name: 'Usia Produktif (15–64 th)', value: Math.round(totalPendudukNum * 0.6894) },
+          {
+            name: 'Usia Lansia (65+ th)',
+            value:
+              totalPendudukNum -
+              Math.round(totalPendudukNum * 0.2286) -
+              Math.round(totalPendudukNum * 0.6894),
+          },
+        ];
+  const ageTotalSum = rawAgeData.reduce((acc, row) => acc + (Number(row.value) || 0), 0) || totalPendudukNum;
+  const ageScale = Math.abs(ageTotalSum - totalPendudukNum) > 5 ? totalPendudukNum / ageTotalSum : 1;
+  const ageRows = rawAgeData.slice(0, 3).map((row) => {
+    const valNum = Math.round((Number(row.value) || 0) * ageScale);
+    const pct = totalPendudukNum > 0 ? Number(((valNum / totalPendudukNum) * 100).toFixed(2)) : 0;
+    return {
+      label: row.name,
+      valNum,
+      val: `${valNum.toLocaleString('id-ID')} jiwa`,
+      pct,
+    };
+  });
+  const productiveRow = ageRows[1] || { val: `${Math.round(totalPendudukNum * 0.6894).toLocaleString('id-ID')} jiwa`, pct: 68.94 };
 
   return (
     <section
@@ -97,7 +147,7 @@ export function StatisticsSection() {
 
       {viewMode === 'charts' ? (
         <div className="rounded-[26px] bg-[#F2F2EE] text-[#141514] p-4 sm:p-6">
-          <StatisticsCharts />
+          <StatisticsCharts statsDoc={statsDoc} profileDoc={profileDoc} />
         </div>
       ) : (
         /* 3-Tone Asymmetric Bento persis Video frame_014 */
@@ -118,10 +168,10 @@ export function StatisticsSection() {
                   </span>
                   <div className="mt-6">
                     <p className="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-white tabular-nums">
-                      <AnimatedStatNumber value={1495} suffix=" /km²" />
+                      <AnimatedStatNumber value={kepadatanNum} suffix=" /km²" />
                     </p>
                     <p className="mt-1.5 text-xs sm:text-sm text-white/80 leading-relaxed">
-                      Kepadatan penduduk pada luas wilayah 7,55 km² (6,34% luas Kecamatan Gandrungmangu).
+                      Kepadatan penduduk pada luas wilayah {luasFormatted} km² ({luasKecPct}% luas Kecamatan Gandrungmangu).
                     </p>
                   </div>
                 </div>
@@ -140,7 +190,7 @@ export function StatisticsSection() {
                   </span>
                   <div className="mt-6">
                     <p className="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-[#141514] tabular-nums">
-                      <AnimatedStatNumber value={statsDoc?.total ? Number(statsDoc.total) : 11287} suffix=" jiwa" />
+                      <AnimatedStatNumber value={totalPendudukNum} suffix=" jiwa" />
                     </p>
                     <p className="mt-1.5 text-xs sm:text-sm text-[#5C5D58] leading-relaxed">
                       Terdiri dari {maleFormatted} laki-laki ({malePct}%) &amp; {femaleFormatted} perempuan ({femalePct}%).
@@ -164,7 +214,7 @@ export function StatisticsSection() {
                     Infrastruktur &amp; Aksesibilitas
                   </h3>
                   <p className="mt-1.5 text-xs sm:text-sm text-[#141514]/80 leading-relaxed">
-                    Terhubung melalui 3 ruas Jalan Kabupaten (8,04 km) &amp; 19 ruas Jalan Desa (10,85 km) — hanya 5 km menuju pusat Kecamatan Gandrungmangu.
+                    Terhubung melalui 3 ruas Jalan Kabupaten (8,04 km) &amp; 19 ruas Jalan Desa (10,85 km) — hanya {jarakKec} km menuju pusat Kecamatan Gandrungmangu.
                   </p>
                 </div>
                 <div className="mt-5">
@@ -206,7 +256,7 @@ export function StatisticsSection() {
                 Bonus Demografi &amp; {totalKK} KK
               </h3>
               <p className="mt-2 text-xs sm:text-sm text-[#9C9D97] leading-relaxed">
-                Sebanyak <strong className="text-white">7.781 jiwa (68,94%)</strong> penduduk Desa Gandrungmangu berada pada usia produktif 15–64 tahun dengan rasio jenis kelamin <strong className="text-white">105,70</strong>.
+                Sebanyak <strong className="text-white">{productiveRow.val} ({productiveRow.pct.toFixed(2).replace('.', ',')}%)</strong> penduduk Desa Gandrungmangu berada pada usia produktif 15–64 tahun dengan rasio jenis kelamin <strong className="text-white">{rasioGenderStr}</strong>.
               </p>
             </div>
 
@@ -214,19 +264,15 @@ export function StatisticsSection() {
             <div className="relative rounded-2xl overflow-hidden bg-[#121312] border border-white/[0.08] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="px-3 py-1 rounded-full bg-white/[0.08] border border-white/15 text-[11px] font-mono text-white">
-                  BPS Cilacap 2025
+                  Data Resmi Desa
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#B09582]/20 border border-[#B09582]/40 text-[11px] font-mono text-[#E5CFC0]">
-                  8 RW • 56 RT
+                  {rwCount} RW • {rtCount} RT
                 </span>
               </div>
 
               <div className="space-y-3 pt-2 border-t border-dashed border-white/15">
-                {[
-                  { label: 'Usia Anak (0–14 th)', val: '2.580 jiwa', pct: 22.86 },
-                  { label: 'Usia Produktif (15–64 th)', val: '7.781 jiwa', pct: 68.94 },
-                  { label: 'Usia Lansia (65+ th)', val: '926 jiwa', pct: 8.2 },
-                ].map((row) => (
+                {ageRows.map((row) => (
                   <div key={row.label} className="space-y-1">
                     <div className="flex justify-between text-xs">
                       <span className="text-[#9C9D97]">{row.label}</span>

@@ -8,6 +8,7 @@ import { ArrowLeft, Share2, Play } from 'lucide-react';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { News } from '@/lib/types';
+import { FormattedNarrative } from '@/lib/narrative-formatter';
 import { getVideoEmbedUrl, getVideoPlatform } from '@/lib/video-utils';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -22,7 +23,10 @@ export default function PublicBeritaDetailPage() {
     return doc(firestore, 'news', id);
   }, [firestore, id]);
 
-  const { data: news, isLoading } = useDoc<News>(newsRef);
+  const { data: news, isLoading } = useDoc<News>(newsRef, {
+    realtime: true,
+    suppressGlobalError: true,
+  });
 
   const isVideoNews = news?.mediaType === 'video' || Boolean(news?.videoUrl);
   const videoEmbedUrl = getVideoEmbedUrl(news?.videoUrl || undefined);
@@ -117,22 +121,14 @@ export default function PublicBeritaDetailPage() {
           )}
 
           {!isVideoNews && (
-            <div className="prose prose-slate max-w-none">
-              <div className="space-y-6 text-slate-800">
-                {news.content
-                  ?.split(/\n\s*\n+/)
-                  .map((paragraph, index) => (
-                    <p
-                      key={`${news.id}-${index}`}
-                      className="text-lg leading-8 text-justify whitespace-pre-wrap font-sans"
-                    >
-                      {index === 0 && (
-                        <span className="font-black text-primary uppercase mr-2">Gandrungmangu —</span>
-                      )}
-                      {paragraph.trim()}
-                    </p>
-                  ))}
+            <div className="prose prose-slate max-w-none space-y-4">
+              <div>
+                <span className="font-black text-[#3F624D] uppercase text-sm tracking-wider">Gandrungmangu —</span>
               </div>
+              <FormattedNarrative
+                content={news.content}
+                className="text-base sm:text-lg leading-8 text-slate-800 space-y-5"
+              />
             </div>
           )}
 

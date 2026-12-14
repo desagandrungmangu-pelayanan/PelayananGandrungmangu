@@ -165,7 +165,7 @@ service cloud.firestore {
     // ==========================================
     match /officials/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
     match /pelayananDocs/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
-    match /villageProfile/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || (id == 'identitas' && isManajemen()); }
+    match /villageProfile/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || (id in ['identitas', 'statistics', 'default'] && isManajemen()); }
     match /news/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
     match /announcements/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
     match /villageLogo/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite(); }
@@ -188,6 +188,11 @@ service cloud.firestore {
     match /jalanDesa/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
     match /jalanKabupaten/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
     match /pengaturan_permohonan_surat/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
+
+    // Kebencanaan & Evakuasi (dikelola Admin Website & Manajemen Desa)
+    match /rawanBencanaConfig/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
+    match /risikoBencana/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
+    match /tempatEvakuasi/{id} { allow get, list: if true; allow create, update, delete: if isAdminWebsite() || isManajemen(); }
 
     // Keamanan Data NIK (UU PDP No. 27/2022):
     // Boleh get per NIK untuk permohonan surat warga, DILARANG list scraping massal seluruh penduduk
@@ -269,6 +274,12 @@ service cloud.firestore {
     match /suratDesa/{docId} { allow read, write: if isManajemen() || isAdminWebsite(); }
     match /klasifikasi_surat/{docId} { allow get, list: if isSignedIn(); allow create, update, delete: if isManajemen() || isAdminWebsite(); }
     match /kode_dinas/{docId} { allow get, list: if isSignedIn(); allow create, update, delete: if isManajemen() || isAdminWebsite(); }
+
+    // Riwayat Audit Profil Desa (Internal Admin Website & Manajemen Desa)
+    match /villageProfileHistory/{id} { allow get, list, create, update, delete: if isAdminWebsite() || isManajemen(); }
+
+    // Riwayat Audit Statistik Desa (Internal Admin Website & Manajemen Desa)
+    match /statisticsHistory/{id} { allow get, list, create, update, delete: if isAdminWebsite() || isManajemen(); }
 
     // User Profile & Subkoleksi Internal (dikunci terhadap self-escalation)
     match /users/{userId} {

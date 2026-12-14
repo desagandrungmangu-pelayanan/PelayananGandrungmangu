@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { PotensiDesa, ProductUmkm } from '@/lib/types';
 import { KineticHeading, VillageContourOrnament } from '@/components/motion/VillageMotion';
+import { FormattedNarrative, stripNarrativeFormatting } from '@/lib/narrative-formatter';
 import {
   Carousel,
   CarouselContent,
@@ -452,8 +453,8 @@ function UmkmPageContent() {
                             )}
 
                             {item.narrative && (
-                              <p className="text-[9.5px] min-[380px]:text-[10.5px] sm:text-xs text-slate-500 leading-relaxed line-clamp-2 pt-0.5 font-medium">
-                                {item.narrative}
+                              <p className="text-[9.5px] min-[380px]:text-[10.5px] sm:text-xs text-slate-500 leading-relaxed line-clamp-2 pt-0.5 font-medium text-justify">
+                                {stripNarrativeFormatting(item.narrative)}
                               </p>
                             )}
                           </div>
@@ -1004,9 +1005,7 @@ function UmkmPageContent() {
 
             {/* Redaksi / Narasi Berita & Potensi (Rata Kiri Kanan) */}
             <div className="prose prose-slate max-w-none pt-1 sm:pt-2">
-              <p className="text-slate-700 leading-relaxed font-medium text-xs sm:text-base md:text-lg whitespace-pre-line text-justify [text-justify:inter-word]">
-                {selectedInfo.narrative}
-              </p>
+              <FormattedNarrative content={selectedInfo.narrative} className="text-xs sm:text-base" />
             </div>
 
             <div className="flex justify-end pt-2 sm:pt-4">

@@ -112,19 +112,37 @@ function PelayananDesaContent() {
     if (!firestore || !activeTab) return null;
     return query(
       collection(firestore, 'pelayananDocs'),
-      where('category', '==', activeTab),
-      orderBy('createdAt', 'desc')
+      where('category', '==', activeTab)
     );
   }, [firestore, activeTab]);
 
-  const { data: docs, isLoading } = useCollection<PelayananDoc>(docsQuery);
+  const { data: rawDocs, isLoading } = useCollection<PelayananDoc>(docsQuery, {
+    suppressGlobalError: true,
+  });
 
-  const handlePreview = (fileId: string) => {
-    window.open(`https://drive.google.com/file/d/${fileId}/view`, '_blank');
+  const docs = useMemo(() => {
+    if (!rawDocs) return null;
+    return [...rawDocs].sort((a: any, b: any) => {
+      const aSec = a?.createdAt?.seconds ?? 0;
+      const bSec = b?.createdAt?.seconds ?? 0;
+      return bSec - aSec;
+    });
+  }, [rawDocs]);
+
+  const handlePreview = (fileId?: string) => {
+    if (!fileId) return;
+    const url = fileId.startsWith('http')
+      ? fileId
+      : `https://drive.google.com/file/d/${fileId}/view`;
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
-  const handleDownload = (fileId: string) => {
-    window.open(`https://drive.google.com/uc?export=download&id=${fileId}`, '_blank');
+  const handleDownload = (fileId?: string) => {
+    if (!fileId) return;
+    const url = fileId.startsWith('http')
+      ? fileId
+      : `https://drive.google.com/uc?export=download&id=${fileId}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const activeTabObj = tabs.find(t => t.id === activeTab) || tabs[0];
@@ -878,11 +896,22 @@ function CategoryContent({
           {hasDocs ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
               {docs.map((docItem) => {
-                const targetUrl = docItem.link || (docItem.fileId.startsWith('http') ? docItem.fileId : `https://drive.google.com/file/d/${docItem.fileId}/view`);
+                const safeFileId = docItem.fileId || '';
+                const targetUrl =
+                  docItem.link ||
+                  (safeFileId
+                    ? safeFileId.startsWith('http')
+                      ? safeFileId
+                      : `https://drive.google.com/file/d/${safeFileId}/view`
+                    : '#');
                 const cardContent = (
                   <Card className="neu-card-elevated rounded-2xl overflow-hidden border border-white/80 dark:border-white/10 hover:border-emerald-500/50 dark:hover:border-[#B09582]/50 transition-all p-3.5 cursor-pointer group h-full flex flex-col justify-between">
-                    <div className="relative aspect-[3/4] w-full neu-inset rounded-xl overflow-hidden mb-3 border border-stone-300/40 dark:border-white/10 p-1.5">
-                      <img src={docItem.fileId} alt={docItem.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <div className="relative aspect-[3/4] w-full neu-inset rounded-xl overflow-hidden mb-3 border border-stone-300/40 dark:border-white/10 p-1.5 flex items-center justify-center">
+                      {safeFileId ? (
+                        <img src={safeFileId} alt={docItem.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      ) : (
+                        <LibraryBig className="h-10 w-10 text-stone-400" />
+                      )}
                     </div>
                     <div className="p-1 text-center">
                       <h3 className="text-xs sm:text-sm font-sans font-bold uppercase text-slate-900 dark:text-white tracking-tight leading-tight line-clamp-2">{docItem.title}</h3>

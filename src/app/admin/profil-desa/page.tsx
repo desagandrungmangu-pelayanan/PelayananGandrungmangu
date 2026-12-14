@@ -865,12 +865,20 @@ function AdminVisiMisiEditor({ currentData, firestore }: any) {
   return (
     <Card className="rounded-2xl border-slate-200 shadow-sm bg-white overflow-hidden">
       <CardContent className="p-5 sm:p-7 space-y-5">
-        <div className="border-b border-slate-100 pb-3">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded">
-            Tab 2 • Visi &amp; Misi Desa
-          </span>
-          <h3 className="text-lg font-black text-slate-900 uppercase mt-1">Visi, Misi &amp; Budaya Pelayanan Desa Gandrungmangu</h3>
-          <p className="text-xs text-slate-500">Teks ini akan tampil secara menonjol pada tab <strong>Kenali Kami</strong> di halaman /profil-desa.</p>
+        <div className="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded">
+              Tab 2 • Visi &amp; Misi Desa
+            </span>
+            <h3 className="text-lg font-black text-slate-900 uppercase mt-1">Visi, Misi &amp; Budaya Pelayanan Desa Gandrungmangu</h3>
+            <p className="text-xs text-slate-500">Teks ini langsung tampil pada tab <strong>Kenali Kami</strong> di halaman /profil-desa.</p>
+          </div>
+          <Link href="/admin/pemerintahan" className="shrink-0">
+            <Button type="button" variant="outline" size="sm" className="rounded-xl text-xs font-bold gap-1.5 border-slate-300">
+              <User className="h-3.5 w-3.5 text-emerald-700" />
+              <span>Kelola Perangkat, BPD &amp; RT/RW</span>
+            </Button>
+          </Link>
         </div>
 
         <form onSubmit={handleSave} className="space-y-4">
@@ -1412,7 +1420,9 @@ function AdminWilayahEditor({ currentData, firestore }: any) {
         jumlahPenduduk: data.jumlahPenduduk,
         totalPenduduk: data.jumlahPenduduk,
         jumlahLakiLaki: data.jumlahLakiLaki,
+        pendudukLakiLaki: data.jumlahLakiLaki,
         jumlahPerempuan: data.jumlahPerempuan,
+        pendudukPerempuan: data.jumlahPerempuan,
         jumlahRW: data.jumlahRW,
         jumlahRw: data.jumlahRW,
         jumlahRT: data.jumlahRT,

@@ -29,17 +29,34 @@ export function SambutanSection() {
     return doc(firestore, 'villageProfile', 'statistics');
   }, [firestore]);
 
-  const { data: profileData } = useDoc<{
-    kadesPhotoUrl?: string;
-    description?: string;
-    imageUrl?: string;
-    youtubeVideoUrl?: string;
-  }>(profileRef, { suppressGlobalError: true });
-
+  const { data: profileData } = useDoc<any>(profileRef, { suppressGlobalError: true });
   const { data: statsDoc } = useDoc<any>(statsRef, { suppressGlobalError: true });
-  const totalPendudukNum = statsDoc?.total ? Number(statsDoc.total) : 11287;
-  const maleFormatted = (statsDoc?.maleCount ?? 5800).toLocaleString('id-ID');
-  const femaleFormatted = (statsDoc?.femaleCount ?? 5487).toLocaleString('id-ID');
+
+  // Prioritaskan data resmi yang diedit di /admin/profil-desa (villageProfile/default)
+  // agar selalu 100% sinkron dengan halaman /profil-desa
+  const totalPendudukNum = Number(
+    profileData?.jumlahPenduduk ?? profileData?.totalPenduduk ?? statsDoc?.total ?? 11287
+  );
+  const maleNum = Number(
+    profileData?.jumlahLakiLaki ?? profileData?.pendudukLakiLaki ?? statsDoc?.maleCount ?? 5800
+  );
+  const femaleNum = Number(
+    profileData?.jumlahPerempuan ?? profileData?.pendudukPerempuan ?? statsDoc?.femaleCount ?? 5487
+  );
+  const maleFormatted = maleNum.toLocaleString('id-ID');
+  const femaleFormatted = femaleNum.toLocaleString('id-ID');
+
+  const rwCount = profileData?.jumlahRW ?? profileData?.jumlahRw ?? 8;
+  const rtCount = profileData?.jumlahRT ?? profileData?.jumlahRt ?? 56;
+  const rawLuas = profileData?.luasWilayahKm2 ?? profileData?.luasWilayah ?? 7.55;
+  const luasFormatted =
+    typeof rawLuas === 'number'
+      ? rawLuas.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : String(rawLuas);
+
+  const kadesName = profileData?.kadesName || identity.namaKepalaDesa;
+  const kadesTitle =
+    profileData?.kadesTitle || `Kepala ${identity.sebutanDesa} ${identity.namaDesa}`;
 
   const rawKadesPhoto =
     profileData?.kadesPhotoUrl ||
@@ -168,12 +185,12 @@ export function SambutanSection() {
               <div className="mt-4">
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#141514]">
-                    8 RW &amp; 56 RT
+                    {rwCount} RW &amp; {rtCount} RT
                   </p>
                   <MapPin className="h-4 w-4 text-[#3F624D] group-hover:scale-110 transition-transform" />
                 </div>
                 <p className="mt-1.5 text-xs sm:text-sm text-[#5C5D58] leading-relaxed">
-                  Wilayah seluas 7,55 km² didukung 19 ruas Jalan Desa dan 3 ruas Jalan Kabupaten.
+                  Wilayah seluas {luasFormatted} km² didukung 19 ruas Jalan Desa dan 3 ruas Jalan Kabupaten.
                 </p>
               </div>
             </Link>
@@ -194,7 +211,7 @@ export function SambutanSection() {
           >
             <Image
               src={kadesPhoto}
-              alt={`Kepala Desa ${identity.namaKepalaDesa}`}
+              alt={`${kadesTitle} ${kadesName}`}
               fill
               sizes="(max-width: 1024px) 100vw, 33vw"
               className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
@@ -212,10 +229,10 @@ export function SambutanSection() {
             <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between gap-3">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#B09582]">
-                  Kepala {identity.sebutanDesa} {identity.namaDesa}
+                  {kadesTitle}
                 </p>
                 <p className="font-display text-xl sm:text-2xl font-medium text-white mt-0.5">
-                  {identity.namaKepalaDesa}
+                  {kadesName}
                 </p>
                 <p className="text-[11px] text-[#9C9D97] mt-1">
                   Jam Layanan: {identity.jamLayanan}

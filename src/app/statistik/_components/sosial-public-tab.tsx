@@ -45,7 +45,7 @@ import {
   CartesianGrid,
   Legend,
 } from 'recharts';
-import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { doc, collection, query, limit } from 'firebase/firestore';
 import { StatistikSosialConfig, DtsenItem } from '@/lib/types';
 import { SEED_STATISTIK_SOSIAL, SEED_DTSEN_SAMPLE_LIST } from '@/lib/statistik-sosial-data';
@@ -55,25 +55,31 @@ const CHART_COLORS = ['#059669', '#0284c7', '#eab308', '#ea580c', '#8b5cf6', '#e
 
 export function SosialPublicTab() {
   const firestore = useFirestore();
+  const { user } = useUser();
 
   // 3 Sub-Tabs sinkron dengan /admin/statistik
   const [activeSubTab, setActiveSubTab] = useState<'impor' | 'desil' | 'bansos'>('impor');
 
-  // 1. Dokumen Konfigurasi Statistik Sosial (Diinput admin di Tab 2 & 3)
+  // 1. Dokumen Konfigurasi Statistik Sosial (Diinput admin di Tab 2 & 3 — publik)
   const configDocRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'statisticsSocial', 'default');
   }, [firestore]);
 
-  const { data: configData } = useDoc<StatistikSosialConfig>(configDocRef);
+  const { data: configData } = useDoc<StatistikSosialConfig>(configDocRef, {
+    suppressGlobalError: true,
+  });
 
-  // 2. Koleksi Data DTSEN Individu (Diimpor admin di Tab 1)
+  // 2. Koleksi Data DTSEN Individu (hanya dibaca saat user internal terautentikasi agar publik tidak terkena 403 UU PDP)
   const dtsenQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'dtsenList'), limit(150));
-  }, [firestore]);
+  }, [firestore, user]);
 
-  const { data: dtsenListFirestore, isLoading: isLoadingDtsen } = useCollection<DtsenItem>(dtsenQuery);
+  const { data: dtsenListFirestore, isLoading: isLoadingDtsen } = useCollection<DtsenItem>(
+    dtsenQuery,
+    { suppressGlobalError: true }
+  );
 
   // Fallback Data Konfigurasi
   const config: StatistikSosialConfig = useMemo(() => {

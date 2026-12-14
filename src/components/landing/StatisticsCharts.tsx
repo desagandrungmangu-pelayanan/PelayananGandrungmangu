@@ -35,11 +35,12 @@ import {
   cardFadeUp,
 } from './motion-variants';
 
-// Palet harmonis sesuai tema Neumorphism Landing Page: Emerald 600 & Warm Amber 600
-const GENDER_COLORS = ['#059669', '#D97706', '#0284C7'];
+// Palet harmonis sesuai tema Modern Kedesaan: Paddy Sage & Warm Sand
+const GENDER_COLORS = ['#3F624D', '#B09582', '#64748B'];
 
 interface StatisticsChartsProps {
   statsDoc?: any;
+  profileDoc?: any;
   isLoading?: boolean;
 }
 
@@ -53,10 +54,12 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         </p>
         <p className="text-sm sm:text-base font-display font-medium text-slate-900 dark:text-white">
           {Number(payload[0].value).toLocaleString('id-ID')}{' '}
-          <span className="text-xs font-sans font-normal text-slate-500 dark:text-slate-400">jiwa</span>
+          <span className="text-xs font-sans font-normal text-slate-500 dark:text-slate-400">
+            {dataObj?.unit || 'jiwa'}
+          </span>
         </p>
         {dataObj?.pct && (
-          <p className="text-[11px] font-sans font-semibold text-emerald-700 dark:text-[#d4e157]">
+          <p className="text-[11px] font-sans font-semibold text-[#3F624D] dark:text-[#E5CFC0]">
             Proporsi: {dataObj.pct}
           </p>
         )}
@@ -66,64 +69,148 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps) {
-  const [chartView, setChartView] = useState<'dusun' | 'umur'>('dusun');
+export function StatisticsCharts({
+  statsDoc: statsDocProp,
+  profileDoc: profileDocProp,
+  isLoading,
+}: StatisticsChartsProps) {
+  const [chartView, setChartView] = useState<'wilayah' | 'umur'>('wilayah');
 
   const firestore = useFirestore();
   const profileRef = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || profileDocProp) return null;
     return doc(firestore, 'villageProfile', 'default');
-  }, [firestore]);
+  }, [firestore, profileDocProp]);
+  const statsRef = useMemoFirebase(() => {
+    if (!firestore || statsDocProp) return null;
+    return doc(firestore, 'villageProfile', 'statistics');
+  }, [firestore, statsDocProp]);
 
-  const { data: profile } = useDoc<Record<string, any>>(profileRef);
+  const { data: fetchedProfile } = useDoc<Record<string, any>>(profileRef, {
+    suppressGlobalError: true,
+  });
+  const { data: fetchedStats } = useDoc<Record<string, any>>(statsRef, {
+    suppressGlobalError: true,
+  });
 
-  const population = statsDoc?.total || 8236;
-  const areaKm = profile?.areaKm || profile?.area || profile?.luas || '6,43';
-  const totalKK = statsDoc?.totalKK || 2640;
-  const male = statsDoc?.maleCount ?? 4220;
-  const female = statsDoc?.femaleCount ?? 4016;
+  const profile = profileDocProp || fetchedProfile;
+  const statsDoc = statsDocProp || fetchedStats;
+
+  // 100% sinkron dengan villageProfile/default & villageProfile/statistics (Desa Gandrungmangu)
+  const population = Number(
+    profile?.jumlahPenduduk ?? profile?.totalPenduduk ?? statsDoc?.total ?? 11287
+  );
+  const male = Number(
+    profile?.jumlahLakiLaki ?? profile?.pendudukLakiLaki ?? statsDoc?.maleCount ?? 5800
+  );
+  const female = Number(
+    profile?.jumlahPerempuan ?? profile?.pendudukPerempuan ?? statsDoc?.femaleCount ?? 5487
+  );
+  const totalGender = male + female || 1;
+  const malePctStr = ((male / totalGender) * 100).toFixed(1).replace('.', ',');
+  const femalePctStr = ((female / totalGender) * 100).toFixed(1).replace('.', ',');
+
+  const totalKK = Number(statsDoc?.totalKK ?? 3703);
+  const luasNum = Number(profile?.luasWilayahKm2 ?? profile?.luasWilayah ?? 7.55) || 7.55;
+  const areaKmStr = luasNum.toLocaleString('id-ID', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const kepadatan = Number(profile?.kepadatanPenduduk) || Math.round(population / luasNum);
+  const sexRatioStr = ((male / (female || 1)) * 100).toFixed(2).replace('.', ',');
+  const rwCount = Number(profile?.jumlahRW ?? profile?.jumlahRw ?? 8) || 8;
+  const rtCount = Number(profile?.jumlahRT ?? profile?.jumlahRt ?? 56) || 56;
 
   const genderData = useMemo(() => {
-    const other = statsDoc?.otherCount ?? 0;
+    const other = Number(statsDoc?.otherCount ?? 0);
     return [
-      { name: `Laki-laki (${male.toLocaleString('id-ID')} / 51,2%)`, value: male, pct: '51.2%' },
-      { name: `Perempuan (${female.toLocaleString('id-ID')} / 48,8%)`, value: female, pct: '48.8%' },
+      {
+        name: `Laki-laki (${male.toLocaleString('id-ID')} / ${malePctStr}%)`,
+        value: male,
+        pct: `${malePctStr}%`,
+      },
+      {
+        name: `Perempuan (${female.toLocaleString('id-ID')} / ${femalePctStr}%)`,
+        value: female,
+        pct: `${femalePctStr}%`,
+      },
       ...(other > 0 ? [{ name: 'Lainnya', value: other, pct: '0%' }] : []),
     ];
-  }, [statsDoc, male, female]);
+  }, [statsDoc?.otherCount, male, female, malePctStr, femalePctStr]);
 
-  const dusunDistribution = useMemo(() => {
+  // Sebaran Wilayah (prioritaskan dusunBreakdown, lalu rwBreakdown dari sistem, lalu RW 01..N dinamis)
+  const wilayahDistribution = useMemo(() => {
     if (
-      statsDoc?.dusunBreakdown &&
-      Array.isArray(statsDoc.dusunBreakdown) &&
+      Array.isArray(statsDoc?.dusunBreakdown) &&
       statsDoc.dusunBreakdown.length > 0
     ) {
-      return statsDoc.dusunBreakdown;
+      return statsDoc.dusunBreakdown.map((d: any) => ({
+        name: d.name || d.dusun || 'Wilayah',
+        count: Number(d.count ?? d.value ?? 0),
+        pct: d.pct || `${((Number(d.count ?? d.value ?? 0) / (population || 1)) * 100).toFixed(1)}%`,
+        unit: 'jiwa',
+      }));
     }
-    return [
-      { name: 'Dsn. Tambangan', count: 2890, pct: '35.1%' },
-      { name: 'Dsn. Tanjungwangi', count: 2726, pct: '33.1%' },
-      { name: 'Dsn. Sindeh', count: 2620, pct: '31.8%' },
-    ];
-  }, [statsDoc]);
 
+    if (Array.isArray(statsDoc?.rwBreakdown) && statsDoc.rwBreakdown.length > 0) {
+      const sliced = statsDoc.rwBreakdown.slice(0, rwCount);
+      const totalRtSum = sliced.reduce((acc: number, r: any) => acc + (Number(r.rt) || 1), 0) || 1;
+      return sliced.map((r: any, idx: number) => {
+        const rtVal = Number(r.rt) || Math.max(1, Math.round(rtCount / rwCount));
+        return {
+          name: r.rw || `RW 0${idx + 1}`,
+          count: rtVal,
+          pct: `${((rtVal / totalRtSum) * 100).toFixed(1)}%`,
+          unit: 'RT',
+        };
+      });
+    }
+
+    const baseRt = Math.floor(rtCount / rwCount);
+    const rem = rtCount % rwCount;
+    return Array.from({ length: rwCount }).map((_, idx) => {
+      const rtVal = baseRt + (idx < rem ? 1 : 0);
+      return {
+        name: `RW ${String(idx + 1).padStart(2, '0')}`,
+        count: rtVal,
+        pct: `${((rtVal / (rtCount || 1)) * 100).toFixed(1)}%`,
+        unit: 'RT',
+      };
+    });
+  }, [statsDoc?.dusunBreakdown, statsDoc?.rwBreakdown, population, rwCount, rtCount]);
+
+  // Kelompok Usia dinamis dari statsDoc.ageData (terskala selaras dengan population)
   const ageDistribution = useMemo(() => {
-    return [
-      { name: '0–4 Th', count: 655, pct: '8.0%' },
-      { name: '5–9 Th', count: 710, pct: '8.6%' },
-      { name: '10–14 Th', count: 720, pct: '8.7%' },
-      { name: '15–19 Th', count: 685, pct: '8.3%' },
-      { name: '20–24 Th', count: 715, pct: '8.7%' },
-      { name: '25–29 Th', count: 760, pct: '9.2%' },
-      { name: '30–34 Th', count: 755, pct: '9.2%' },
-      { name: '35–39 Th', count: 710, pct: '8.6%' },
-      { name: '40–44 Th', count: 680, pct: '8.3%' },
-      { name: '45–49 Th', count: 660, pct: '8.0%' },
-      { name: '50–54 Th', count: 615, pct: '7.5%' },
-      { name: '55–59 Th', count: 520, pct: '6.3%' },
-      { name: '60+ Th', count: 766, pct: '9.3%' },
-    ];
-  }, []);
+    const rawAge: Array<{ name: string; value: number }> =
+      Array.isArray(statsDoc?.ageData) && statsDoc.ageData.length > 0
+        ? statsDoc.ageData
+        : [
+            { name: 'Anak (0–14 Th)', value: Math.round(population * 0.2286) },
+            { name: 'Produktif (15–64 Th)', value: Math.round(population * 0.6894) },
+            {
+              name: 'Lansia (65+ Th)',
+              value:
+                population -
+                Math.round(population * 0.2286) -
+                Math.round(population * 0.6894),
+            },
+          ];
+
+    const rawSum = rawAge.reduce((acc, item) => acc + (Number(item.value) || 0), 0) || population;
+    const scale = Math.abs(rawSum - population) > 5 ? population / rawSum : 1;
+
+    return rawAge.map((item) => {
+      const count = Math.round((Number(item.value) || 0) * scale);
+      return {
+        name: item.name,
+        count,
+        pct: `${((count / (population || 1)) * 100).toFixed(1).replace('.', ',')}%`,
+        unit: 'jiwa',
+      };
+    });
+  }, [statsDoc?.ageData, population]);
+
+  const isDusunMode = Array.isArray(statsDoc?.dusunBreakdown) && statsDoc.dusunBreakdown.length > 0;
 
   if (isLoading) {
     return (
@@ -151,11 +238,11 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
       >
         <div>
           <div className="flex items-center gap-3 mb-4">
-            <div className="neu-convex flex h-11 w-11 items-center justify-center rounded-2xl text-emerald-800 dark:text-[#d4e157] shrink-0">
+            <div className="neu-convex flex h-11 w-11 items-center justify-center rounded-2xl text-[#3F624D] dark:text-[#E5CFC0] shrink-0">
               <Layers className="h-5 w-5" />
             </div>
             <div>
-              <span className="neu-pill px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold text-emerald-800 dark:text-[#d4e157] uppercase tracking-wider inline-block">
+              <span className="neu-pill px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold text-[#3F624D] dark:text-[#E5CFC0] uppercase tracking-wider inline-block">
                 Demografi Resmi
               </span>
               <h4 className="text-sm font-sans font-bold uppercase tracking-tight text-slate-900 dark:text-white mt-0.5">
@@ -168,7 +255,7 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
             {/* Total Penduduk */}
             <div className="neu-inset flex items-center justify-between p-3 rounded-2xl">
               <div className="flex items-center gap-2.5">
-                <Users className="h-4 w-4 text-emerald-700 dark:text-[#d4e157] shrink-0" />
+                <Users className="h-4 w-4 text-[#3F624D] dark:text-[#E5CFC0] shrink-0" />
                 <span className="text-xs font-sans font-semibold text-slate-700 dark:text-slate-200">
                   Total Penduduk
                 </span>
@@ -186,24 +273,24 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
             {/* Split Laki-laki & Perempuan */}
             <div className="grid grid-cols-2 gap-2.5">
               <div className="neu-inset p-2.5 rounded-2xl">
-                <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+                <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-[#3F624D] dark:text-[#A7D7B8]">
                   Laki-laki
                 </p>
                 <p className="text-sm font-display font-medium text-slate-900 dark:text-white mt-0.5">
                   {male.toLocaleString('id-ID')}{' '}
-                  <span className="text-xs font-sans font-semibold text-emerald-700 dark:text-emerald-400">
-                    (51,2%)
+                  <span className="text-xs font-sans font-semibold text-[#3F624D] dark:text-[#A7D7B8]">
+                    ({malePctStr}%)
                   </span>
                 </p>
               </div>
               <div className="neu-inset p-2.5 rounded-2xl">
-                <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
+                <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-[#8C6D56] dark:text-[#E5CFC0]">
                   Perempuan
                 </p>
                 <p className="text-sm font-display font-medium text-slate-900 dark:text-white mt-0.5">
                   {female.toLocaleString('id-ID')}{' '}
-                  <span className="text-xs font-sans font-semibold text-amber-700 dark:text-amber-400">
-                    (48,8%)
+                  <span className="text-xs font-sans font-semibold text-[#8C6D56] dark:text-[#E5CFC0]">
+                    ({femalePctStr}%)
                   </span>
                 </p>
               </div>
@@ -212,7 +299,7 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
             {/* Kepala Keluarga */}
             <div className="neu-inset flex items-center justify-between p-3 rounded-2xl">
               <div className="flex items-center gap-2.5">
-                <Home className="h-4 w-4 text-emerald-700 dark:text-[#d4e157] shrink-0" />
+                <Home className="h-4 w-4 text-[#3F624D] dark:text-[#E5CFC0] shrink-0" />
                 <span className="text-xs font-sans font-semibold text-slate-700 dark:text-slate-200">
                   Kepala Keluarga (KK)
                 </span>
@@ -230,14 +317,14 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
             {/* Luas & Kepadatan */}
             <div className="neu-inset flex items-center justify-between p-3 rounded-2xl">
               <div className="flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 text-emerald-700 dark:text-[#d4e157] shrink-0" />
+                <MapPin className="h-4 w-4 text-[#3F624D] dark:text-[#E5CFC0] shrink-0" />
                 <span className="text-xs font-sans font-semibold text-slate-700 dark:text-slate-200">
                   Luas &amp; Kepadatan
                 </span>
               </div>
               <div className="text-right">
                 <span className="text-xs font-sans font-semibold text-slate-800 dark:text-slate-100">
-                  {areaKm} km² · 1.281 jiwa/km²
+                  {areaKmStr} km² · {kepadatan.toLocaleString('id-ID')} jiwa/km²
                 </span>
               </div>
             </div>
@@ -245,13 +332,13 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
             {/* Sex Ratio */}
             <div className="neu-inset flex items-center justify-between p-3 rounded-2xl">
               <div className="flex items-center gap-2.5">
-                <Activity className="h-4 w-4 text-emerald-700 dark:text-[#d4e157] shrink-0" />
+                <Activity className="h-4 w-4 text-[#3F624D] dark:text-[#E5CFC0] shrink-0" />
                 <span className="text-xs font-sans font-semibold text-slate-700 dark:text-slate-200">
                   Sex Ratio (Rasio Gender)
                 </span>
               </div>
-              <span className="text-sm font-sans font-extrabold text-emerald-900 dark:text-[#d4e157]">
-                105,08
+              <span className="text-sm font-sans font-extrabold text-[#3F624D] dark:text-[#E5CFC0]">
+                {sexRatioStr}
               </span>
             </div>
           </div>
@@ -259,11 +346,11 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
 
         <div className="mt-4 pt-3 flex items-center justify-between text-xs border-t border-stone-300/60 dark:border-white/10">
           <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-sans font-semibold text-xs">
-            <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-[#d4e157]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#8C6D56] dark:text-[#E5CFC0]" />
             Data Resmi Desa Gandrungmangu
           </span>
           <span className="neu-pill px-2.5 py-0.5 rounded-full text-[10px] uppercase font-sans font-bold tracking-wider text-slate-600 dark:text-slate-300">
-            Kec. Gandrungmangu
+            {rwCount} RW • {rtCount} RT
           </span>
         </div>
       </motion.div>
@@ -277,11 +364,11 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
         <div>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
-              <div className="neu-convex flex h-11 w-11 items-center justify-center rounded-2xl text-emerald-800 dark:text-[#d4e157] shrink-0">
+              <div className="neu-convex flex h-11 w-11 items-center justify-center rounded-2xl text-[#3F624D] dark:text-[#E5CFC0] shrink-0">
                 <PieIcon className="h-5 w-5" />
               </div>
               <div>
-                <span className="neu-pill px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold text-emerald-800 dark:text-[#d4e157] uppercase tracking-wider inline-block">
+                <span className="neu-pill px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold text-[#3F624D] dark:text-[#E5CFC0] uppercase tracking-wider inline-block">
                   Persentase
                 </span>
                 <h4 className="text-sm font-sans font-bold uppercase tracking-tight text-slate-900 dark:text-white mt-0.5 leading-tight">
@@ -331,31 +418,31 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
 
         <div className="mt-3 pt-3 grid grid-cols-2 gap-2.5 border-t border-stone-300/60 dark:border-white/10 text-center">
           <div className="neu-inset p-2.5 rounded-xl">
-            <p className="text-[10px] font-sans font-bold text-emerald-800 dark:text-emerald-400 uppercase">
+            <p className="text-[10px] font-sans font-bold text-[#3F624D] dark:text-[#A7D7B8] uppercase">
               Laki-Laki
             </p>
             <p className="text-sm font-display font-medium text-slate-900 dark:text-white mt-0.5">
               {male.toLocaleString('id-ID')}{' '}
-              <span className="text-xs font-sans font-semibold text-emerald-700 dark:text-emerald-400">
-                (51,2%)
+              <span className="text-xs font-sans font-semibold text-[#3F624D] dark:text-[#A7D7B8]">
+                ({malePctStr}%)
               </span>
             </p>
           </div>
           <div className="neu-inset p-2.5 rounded-xl">
-            <p className="text-[10px] font-sans font-bold text-amber-800 dark:text-amber-400 uppercase">
+            <p className="text-[10px] font-sans font-bold text-[#8C6D56] dark:text-[#E5CFC0] uppercase">
               Perempuan
             </p>
             <p className="text-sm font-display font-medium text-slate-900 dark:text-white mt-0.5">
               {female.toLocaleString('id-ID')}{' '}
-              <span className="text-xs font-sans font-semibold text-amber-700 dark:text-amber-400">
-                (48,8%)
+              <span className="text-xs font-sans font-semibold text-[#8C6D56] dark:text-[#E5CFC0]">
+                ({femalePctStr}%)
               </span>
             </p>
           </div>
         </div>
       </motion.div>
 
-      {/* ═══════════ CARD 3: SEBARAN PENDUDUK PER DUSUN & USIA ═══════════ */}
+      {/* ═══════════ CARD 3: SEBARAN WILAYAH RW/DUSUN & USIA ═══════════ */}
       <motion.div
         variants={cardFadeUp}
         whileHover={{ y: -5, transition: SPRING_TACTILE }}
@@ -364,38 +451,42 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
         <div>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
-              <div className="neu-convex flex h-11 w-11 items-center justify-center rounded-2xl text-emerald-800 dark:text-[#d4e157] shrink-0">
+              <div className="neu-convex flex h-11 w-11 items-center justify-center rounded-2xl text-[#3F624D] dark:text-[#E5CFC0] shrink-0">
                 <BarChart2 className="h-5 w-5" />
               </div>
               <div>
-                <span className="neu-pill px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold text-emerald-800 dark:text-[#d4e157] uppercase tracking-wider inline-block">
+                <span className="neu-pill px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold text-[#3F624D] dark:text-[#E5CFC0] uppercase tracking-wider inline-block">
                   Distribusi
                 </span>
                 <h4 className="text-sm font-sans font-bold uppercase tracking-tight text-slate-900 dark:text-white mt-0.5 leading-tight">
-                  {chartView === 'dusun' ? 'Sebaran Dusun' : 'Kelompok Usia'}
+                  {chartView === 'wilayah'
+                    ? isDusunMode
+                      ? 'Sebaran Dusun'
+                      : 'Sebaran RW / RT'
+                    : 'Kelompok Usia'}
                 </h4>
               </div>
             </div>
 
-            {/* View Switch Buttons Neumorphic */}
+            {/* View Switch Buttons */}
             <div className="neu-pill p-1 rounded-full flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => setChartView('dusun')}
+                onClick={() => setChartView('wilayah')}
                 className={`px-3 py-1 rounded-full text-[10px] font-sans uppercase tracking-wider transition-all cursor-pointer ${
-                  chartView === 'dusun'
-                    ? 'neu-btn-dark font-bold'
+                  chartView === 'wilayah'
+                    ? 'neu-btn-dark font-bold text-white'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold'
                 }`}
               >
-                Dusun
+                {isDusunMode ? 'Dusun' : 'RW'}
               </button>
               <button
                 type="button"
                 onClick={() => setChartView('umur')}
                 className={`px-3 py-1 rounded-full text-[10px] font-sans uppercase tracking-wider transition-all cursor-pointer ${
                   chartView === 'umur'
-                    ? 'neu-btn-dark font-bold'
+                    ? 'neu-btn-dark font-bold text-white'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold'
                 }`}
               >
@@ -407,34 +498,34 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
           <div className="neu-inset p-3 rounded-2xl w-full h-[200px] my-2">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={chartView === 'dusun' ? dusunDistribution : ageDistribution}
-                margin={{ top: 8, right: 4, left: -20, bottom: chartView === 'dusun' ? 8 : 0 }}
+                data={chartView === 'wilayah' ? wilayahDistribution : ageDistribution}
+                margin={{ top: 8, right: 4, left: -16, bottom: 8 }}
               >
                 <defs>
-                  <linearGradient id="barGradientDusun" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#059669" stopOpacity={0.95} />
-                    <stop offset="100%" stopColor="#047857" stopOpacity={0.75} />
+                  <linearGradient id="barGradientDesa" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#3F624D" stopOpacity={0.95} />
+                    <stop offset="100%" stopColor="#2D4A39" stopOpacity={0.78} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.25)" vertical={false} />
                 <XAxis
                   dataKey="name"
                   tick={{ fontSize: 10, fill: '#64748b', fontWeight: 600 }}
-                  tickFormatter={(val: string) => val.replace('Dsn. ', '')}
+                  tickFormatter={(val: string) => val.replace('Dsn. ', '').replace(' (0–14 Th)', '').replace(' (15–64 Th)', '').replace(' (65+ Th)', '')}
                   axisLine={false}
                   tickLine={false}
                   interval={0}
-                  angle={chartView === 'dusun' ? -10 : -35}
+                  angle={-12}
                   textAnchor="end"
                 />
                 <YAxis
                   tick={{ fontSize: 10, fill: '#64748b' }}
                   axisLine={false}
                   tickLine={false}
-                  width={28}
+                  width={34}
                 />
                 <Tooltip content={<CustomTooltip />} />
-                <Bar dataKey="count" fill="url(#barGradientDusun)" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" fill="url(#barGradientDesa)" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -442,9 +533,13 @@ export function StatisticsCharts({ statsDoc, isLoading }: StatisticsChartsProps)
 
         <div className="mt-3 pt-3 flex items-center justify-between text-xs border-t border-stone-300/60 dark:border-white/10">
           <span className="neu-pill px-3 py-1 rounded-full font-sans font-bold text-slate-700 dark:text-slate-300 uppercase text-[10px]">
-            {chartView === 'dusun' ? `${dusunDistribution.length} Wilayah Dusun` : '13 Kategori Usia'}
+            {chartView === 'wilayah'
+              ? isDusunMode
+                ? `${wilayahDistribution.length} Wilayah Dusun`
+                : `${rwCount} RW • ${rtCount} RT`
+              : `${ageDistribution.length} Kelompok Usia`}
           </span>
-          <span className="font-sans font-bold text-emerald-800 dark:text-[#d4e157] uppercase shrink-0 text-xs">
+          <span className="font-sans font-bold text-[#3F624D] dark:text-[#E5CFC0] uppercase shrink-0 text-xs">
             {population.toLocaleString('id-ID')} Jiwa
           </span>
         </div>

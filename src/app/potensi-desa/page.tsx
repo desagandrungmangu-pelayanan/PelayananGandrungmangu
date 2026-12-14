@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { PotensiDesa } from '@/lib/types';
 import { KineticHeading, VillageContourOrnament } from '@/components/motion/VillageMotion';
+import { FormattedNarrative, stripNarrativeFormatting } from '@/lib/narrative-formatter';
 
 const POTENSI_CATEGORIES = [
   { id: 'pariwisata-kebudayaan', label: 'Pariwisata & Kebudayaan', icon: Compass, color: 'text-[#8C6D56]', bg: 'bg-[#B09582]/15', border: 'border-[#B09582]/30' },
@@ -172,7 +173,10 @@ function PotensiDesaContent() {
     return query(collection(firestore, 'potensiDesa'), orderBy('createdAt', 'desc'));
   }, [firestore]);
 
-  const { data: allPotentials, isLoading } = useCollection<PotensiDesa>(potentialsQuery);
+  const { data: allPotentials, isLoading } = useCollection<PotensiDesa>(potentialsQuery, {
+    realtime: true,
+    suppressGlobalError: true,
+  });
 
   // Filter items in memory by category
   const filteredPotentials = useMemo(() => {
@@ -319,8 +323,8 @@ function PotensiDesaContent() {
                           </p>
                         )}
 
-                        <p className="text-[9.5px] min-[380px]:text-[10.5px] sm:text-xs md:text-sm text-slate-500 line-clamp-2 sm:line-clamp-3 leading-relaxed font-medium pt-0.5">
-                          {item.narrative}
+                        <p className="text-[9.5px] min-[380px]:text-[10.5px] sm:text-xs md:text-sm text-slate-500 line-clamp-2 sm:line-clamp-3 leading-relaxed font-medium pt-0.5 text-justify">
+                          {stripNarrativeFormatting(item.narrative)}
                         </p>
                       </div>
 
@@ -377,8 +381,8 @@ function PotensiDesaContent() {
                   )}
                 </div>
 
-                <div className="text-xs sm:text-sm text-slate-600 leading-relaxed space-y-3 font-medium border-t border-black/5 pt-3">
-                  <p className="whitespace-pre-line">{selectedPotensi.narrative}</p>
+                <div className="border-t border-black/5 pt-4">
+                  <FormattedNarrative content={selectedPotensi.narrative} />
                 </div>
 
                 {/* Modal Footer Close Action */}

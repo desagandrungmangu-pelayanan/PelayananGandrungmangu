@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, doc, deleteDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -15,7 +15,9 @@ import {
   Loader2,
   ImageIcon,
   Compass,
-  FileText
+  FileText,
+  Eye,
+  ExternalLink
 } from 'lucide-react';
 import { PotensiDesa } from '@/lib/types';
 import { PotensiForm, POTENSI_CATEGORIES } from './_components/potensi-form';
@@ -26,14 +28,31 @@ export default function AdminPotensiDesa() {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingPotensi, setEditingPotensi] = useState<PotensiDesa | null>(null);
+  const [activeCategory, setActiveCategory] = useState<string>('all');
 
-  // Fetch potentials ordered by newest
+  // Fetch potentials ordered by newest (realtime agar tambah/edit/hapus langsung tampil)
   const potentialsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'potensiDesa'), orderBy('createdAt', 'desc'));
   }, [firestore]);
 
-  const { data: potentials, isLoading } = useCollection<PotensiDesa>(potentialsQuery);
+  const { data: potentials, isLoading } = useCollection<PotensiDesa>(potentialsQuery, {
+    realtime: true,
+    suppressGlobalError: true,
+  });
+
+  const filteredPotentials = useMemo(() => {
+    if (!potentials) return [];
+    if (activeCategory === 'all') return potentials;
+    return potentials.filter((item) => item.category === activeCategory);
+  }, [potentials, activeCategory]);
+
+  const previewHref =
+    activeCategory === 'umkm-industri'
+      ? '/umkm-dan-industri-kreatif'
+      : activeCategory === 'all'
+        ? '/potensi-desa'
+        : `/potensi-desa?tab=${activeCategory}`;
 
   const handleEdit = (item: PotensiDesa) => {
     setEditingPotensi(item);
@@ -85,13 +104,59 @@ export default function AdminPotensiDesa() {
             Manajemen informasi potensi unggulan, industri kreatif, pariwisata, dan BUMDes Gandrungmangu
           </p>
         </div>
-        <Button
-          onClick={handleCreate}
-          className="w-full sm:w-auto rounded-xl h-10 bg-[#d4e157] hover:bg-[#c2cf38] text-slate-950 font-black text-xs uppercase tracking-wider px-5 shrink-0 shadow-sm flex items-center justify-center gap-2 transition-all"
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <a href={previewHref} target="_blank" rel="noopener noreferrer">
+            <Button
+              type="button"
+              variant="outline"
+              className="rounded-xl h-10 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs gap-1.5"
+            >
+              <Eye className="h-3.5 w-3.5 text-[#3F624D]" />
+              <span>Lihat Tampilan Publik</span>
+              <ExternalLink className="h-3 w-3 opacity-60" />
+            </Button>
+          </a>
+          <Button
+            onClick={handleCreate}
+            className="w-full sm:w-auto rounded-xl h-10 bg-[#d4e157] hover:bg-[#c2cf38] text-slate-950 font-black text-xs uppercase tracking-wider px-5 shrink-0 shadow-sm flex items-center justify-center gap-2 transition-all"
+          >
+            <PlusCircle className="h-4 w-4" />
+            <span>Tambah Potensi</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Filter Tab Kategori (Sinkron dengan Tab /potensi-desa & /umkm-dan-industri-kreatif) */}
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-stone-200/90 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setActiveCategory('all')}
+          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+            activeCategory === 'all'
+              ? 'bg-[#111211] text-[#E5CFC0]'
+              : 'text-slate-600 hover:bg-stone-100'
+          }`}
         >
-          <PlusCircle className="h-4 w-4" />
-          <span>Tambah Potensi</span>
-        </Button>
+          Semua ({potentials?.length || 0})
+        </button>
+        {POTENSI_CATEGORIES.map((cat) => {
+          const count = potentials?.filter((p) => p.category === cat.id).length || 0;
+          const isActive = activeCategory === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setActiveCategory(cat.id)}
+              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-[#111211] text-[#E5CFC0]'
+                  : 'text-slate-600 hover:bg-stone-100'
+              }`}
+            >
+              {cat.label} ({count})
+            </button>
+          );
+        })}
       </div>
 
       {/* Main List */}
@@ -100,7 +165,7 @@ export default function AdminPotensiDesa() {
           <Loader2 className="h-8 w-8 sm:h-10 sm:w-10 animate-spin text-emerald-600 mb-2 sm:mb-3" />
           <p className="text-[11px] sm:text-xs text-slate-400 uppercase font-black tracking-widest">Memuat data potensi desa...</p>
         </div>
-      ) : !potentials || potentials.length === 0 ? (
+      ) : filteredPotentials.length === 0 ? (
         <Card className="border border-dashed border-slate-300 rounded-2xl sm:rounded-[3rem] bg-slate-50/50 p-6 sm:p-12 text-center">
           <div className="flex flex-col items-center justify-center space-y-3 sm:space-y-4">
             <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl sm:rounded-3xl bg-slate-100 text-slate-400 flex items-center justify-center">
@@ -108,13 +173,13 @@ export default function AdminPotensiDesa() {
             </div>
             <h3 className="text-slate-700 font-extrabold text-xs sm:text-sm uppercase tracking-wider">Belum Ada Data Potensi</h3>
             <p className="text-[11px] sm:text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-              Data potensi desa belum ditambahkan. Klik tombol "Tambah Potensi" di atas untuk menambahkan potensi unggulan Desa Gandrungmangu.
+              Data potensi desa pada kategori ini belum ditambahkan. Klik tombol &ldquo;Tambah Potensi&rdquo; di atas untuk menambahkan potensi unggulan Desa Gandrungmangu.
             </p>
           </div>
         </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
-          {potentials.map((item) => (
+          {filteredPotentials.map((item) => (
             <Card key={item.id} className="border border-slate-200/80 rounded-2xl bg-white overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 group flex flex-col justify-between">
               {/* Thumbnail Image Container */}
               <div className="relative aspect-[16/10] w-full bg-slate-50 border-b overflow-hidden">

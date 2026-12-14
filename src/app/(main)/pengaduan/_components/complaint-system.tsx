@@ -50,8 +50,10 @@ export function ComplaintSystem() {
   const isAdmin = !!user;
 
   useEffect(() => {
-    if (user && firestore) {
-      getCitizenProfile(firestore, user.uid).then(setProfile);
+    if (user && !user.isAnonymous && firestore) {
+      getCitizenProfile(firestore, user.uid)
+        .then(setProfile)
+        .catch(() => setProfile(null));
     }
   }, [user, firestore]);
 
@@ -70,7 +72,10 @@ export function ComplaintSystem() {
     return query(baseQuery, orderBy('submissionDate', 'desc'), limit(100));
   }, [firestore, user, isAdmin]);
 
-  const { data: rawComplaints, isLoading: isLoadingComplaints } = useCollection<Complaint>(complaintsQuery, { realtime: true });
+  const { data: rawComplaints, isLoading: isLoadingComplaints } = useCollection<Complaint>(
+    complaintsQuery,
+    { realtime: true, suppressGlobalError: true }
+  );
 
   const complaints = useMemo(() => {
     if (!rawComplaints) return null;

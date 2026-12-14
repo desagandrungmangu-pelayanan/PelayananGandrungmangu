@@ -919,7 +919,7 @@ export default function AdminStatistikPage() {
             <span>Muat Data BPS & DTSEN Default</span>
           </Button>
 
-          <Link href="/statistik?tab=sosial" target="_blank">
+          <Link href={`/statistik?tab=${activeMainTab === 'histori' ? 'kependudukan' : activeMainTab}`} target="_blank">
             <Button className="neu-btn-dark text-[#d4e157] font-bold text-xs rounded-xl h-10 gap-2 border border-white/10 shadow-sm">
               <Eye className="h-4 w-4" />
               <span>Lihat Tampilan Publik</span>

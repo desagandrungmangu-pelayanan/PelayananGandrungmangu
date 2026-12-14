@@ -83,9 +83,9 @@ const formatNumberId = (num: number | string | undefined | null): string => {
 };
 
 const tabs = [
-  { id: 'kependudukan', label: 'Kependudukan', icon: Users, desc: 'Demografi & Sebaran Penduduk 7.254 Jiwa' },
+  { id: 'kependudukan', label: 'Kependudukan', icon: Users, desc: 'Demografi & Sebaran Penduduk Desa Gandrungmangu' },
   { id: 'pendidikan', label: 'Pendidikan', icon: GraduationCap, desc: 'Tingkat Pendidikan & Satuan Sekolah Terdaftar' },
-  { id: 'kesehatan', label: 'Kesehatan', icon: Activity, desc: 'Fasilitas Kesehatan & Layanan Masyarakat 7 RW' },
+  { id: 'kesehatan', label: 'Kesehatan', icon: Activity, desc: 'Fasilitas Kesehatan & Layanan Masyarakat Desa' },
   { id: 'sosial', label: 'Sosial', icon: HandHeart, desc: 'Bantuan Sosial & Kemasyarakatan' },
   { id: 'ekonomi', label: 'Ekonomi', icon: TrendingUp, desc: 'Pertanian, Peternakan & Potensi Wilayah' },
   { id: 'pembangunan', label: 'Pembangunan Desa', icon: Building2, desc: 'Infrastruktur Jalan, Aksesibilitas & Wilayah' },
@@ -119,7 +119,7 @@ function StatistikContent() {
     return doc(firestore, 'villageProfile', 'statistics');
   }, [firestore]);
 
-  const { data: statsData } = useDoc<VillageStatisticsData>(statsRef);
+  const { data: statsData } = useDoc<VillageStatisticsData>(statsRef, { suppressGlobalError: true });
 
   useEffect(() => {
     if (queryTab && tabs.some(t => t.id === queryTab)) {
@@ -136,9 +136,9 @@ function StatistikContent() {
   const activeTabObj = tabs.find(t => t.id === activeTab) || tabs[0];
 
   const sidebar = statsData?.sidebarInfo || DEFAULT_VILLAGE_STATISTICS.sidebarInfo;
-  const currentTotal = statsData?.total || 7254;
-  const currentDensity = statsData?.density || 1012;
-  const currentSexRatio = statsData?.sexRatio || 102.91;
+  const currentTotal = statsData?.total || DEFAULT_VILLAGE_STATISTICS.total;
+  const currentDensity = statsData?.density || DEFAULT_VILLAGE_STATISTICS.density;
+  const currentSexRatio = statsData?.sexRatio || DEFAULT_VILLAGE_STATISTICS.sexRatio;
 
   return (
     <div className="relative flex flex-col min-h-screen bg-[#F2F2EE] text-slate-900 font-sans overflow-x-hidden w-full">
@@ -258,7 +258,7 @@ function StatistikContent() {
                 <div className="neu-inset rounded-2xl p-3.5 space-y-2 text-xs text-slate-700 dark:text-slate-300 divide-y divide-black/5 dark:divide-white/10 dark:border-white/10 dark:bg-stone-900/60">
                   <div className="flex justify-between py-1">
                     <span className="text-slate-700 dark:text-slate-300 font-medium">Jumlah Penduduk:</span>
-                    <span className="font-bold text-slate-950 dark:text-white">{formatNumberId(currentTotal)} Jiwa ({sidebar?.pendudukKecPercent || '7,17%'})</span>
+                    <span className="font-bold text-slate-950 dark:text-white">{formatNumberId(currentTotal)} Jiwa ({sidebar?.pendudukKecPercent || '9,63%'})</span>
                   </div>
                   <div className="flex justify-between py-1">
                     <span className="text-slate-700 dark:text-slate-300 font-medium">Luas Wilayah:</span>
@@ -278,15 +278,15 @@ function StatistikContent() {
                   </div>
                   <div className="flex justify-between py-1">
                     <span className="text-slate-700 dark:text-slate-300 font-medium">RW / RT:</span>
-                    <span className="font-bold text-slate-950 dark:text-white">{sidebar?.rwRt || '7 RW / 43 RT'}</span>
+                    <span className="font-bold text-slate-950 dark:text-white">{sidebar?.rwRt || '8 RW / 56 RT'}</span>
                   </div>
                   <div className="flex justify-between py-1">
                     <span className="text-slate-700 dark:text-slate-300 font-medium">Ke Ibu Kota Kec:</span>
-                    <span className="font-bold text-slate-950 dark:text-white">{sidebar?.jarakKecamatan || '14 km'}</span>
+                    <span className="font-bold text-slate-950 dark:text-white">{sidebar?.jarakKecamatan || '5 km'}</span>
                   </div>
                   <div className="flex justify-between py-1">
                     <span className="text-slate-700 dark:text-slate-300 font-medium">Ke Ibu Kota Kab:</span>
-                    <span className="font-bold text-slate-950 dark:text-white">{sidebar?.jarakKabupaten || '58 km'}</span>
+                    <span className="font-bold text-slate-950 dark:text-white">{sidebar?.jarakKabupaten || '46 km'}</span>
                   </div>
                 </div>
               </div>

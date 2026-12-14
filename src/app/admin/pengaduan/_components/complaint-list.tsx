@@ -86,7 +86,10 @@ export function ComplaintList() {
     return query(collection(firestore, 'complaints'), orderBy('submissionDate', 'desc'), limit(100));
   }, [firestore, user]);
 
-  const { data: complaints, isLoading: isLoadingComplaints } = useCollection<Complaint>(complaintsQuery, { realtime: true });
+  const { data: complaints, isLoading: isLoadingComplaints } = useCollection<Complaint>(
+    complaintsQuery,
+    { realtime: true, suppressGlobalError: true }
+  );
   
   const handleDelete = async (complaintId: string) => {
     if (!firestore) return;
@@ -94,7 +97,7 @@ export function ComplaintList() {
     try {
         await deleteComplaint(firestore, complaintId);
         toast({
-            title: "Pengaduand Dihapus",
+            title: "Pengaduan Dihapus",
             description: "Pengaduan telah berhasil dihapus dari sistem.",
         });
     } catch (error) {
@@ -160,7 +163,9 @@ export function ComplaintList() {
 
                     <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest font-mono">
                         <Calendar className="h-3 w-3 text-slate-400" />
-                        {complaint.submissionDate?.toDate().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric'})}
+                        {typeof complaint.submissionDate?.toDate === 'function'
+                          ? complaint.submissionDate.toDate().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric'})
+                          : '-'}
                     </div>
                     </div>
                 </AccordionTrigger>
